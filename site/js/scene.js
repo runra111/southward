@@ -96,7 +96,7 @@ export function geometry(unix) {
   return { tilt: Math.asin(dot(mag, X)), axis: toView([0, 0, 1]), mag: toView(mag), gst, sun, toView };
 }
 
-/** Lowest geomagnetic latitude where aurora is typically overhead, SWPC "tips on viewing the aurora" table by Kp. */
+/** Lowest geomagnetic latitude of the auroral oval by Kp (SWPC, "Tips on viewing the aurora", which gives whole degrees). */
 export const ovalLat = (k) => { const T = [66.5, 64.5, 62.4, 60.4, 58.3, 56.3, 54.2, 52.2, 50.1, 48.1], q = Math.min(Math.max(k, 0), 9), i = Math.min(Math.floor(q), 8); return T[i] + (T[i + 1] - T[i]) * (q - i); };
 
 export function createScene(canvas, overlay, opts = {}) {
@@ -108,7 +108,7 @@ export function createScene(canvas, overlay, opts = {}) {
   function resize() { const r = canvas.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; for (const c of [canvas, overlay]) { c.width = Math.max(1, Math.round(W * D)); c.height = Math.max(1, Math.round(H * D)); }
     const narrow = W < 700; st.U = narrow ? 11 : 34; st.tail = narrow ? 9 : TAIL; dirty = true; }
   function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * (W < 700 ? 1.1 : 1.02)) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.13) / 2 / Math.tan(fov / 2)) + 3;
-    const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, -fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, -0.9, 0], [0, 1, 0])); }
+    const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, 0.5, 0], [0, 1, 0])); }
   const project = (x, y, z = 0) => { const v = [0, 1, 3].map((r) => VP[r] * x + VP[4 + r] * y + VP[8 + r] * z + VP[12 + r]); return [(v[0] / v[2] * 0.5 + 0.5) * W, (0.5 - v[1] / v[2] * 0.5) * H]; };
   const sx = (tau) => -(NEAR + (tau / TAU) * st.U);
 
@@ -184,12 +184,13 @@ export function createScene(canvas, overlay, opts = {}) {
     const g = st.geom, ref = norm(cross([0, 0, 1], g.axis)), up2 = cross(g.axis, ref), gm = g.toView([Math.cos(g.gst), Math.sin(g.gst), 0]); st.rot = -Math.atan2(dot(gm, up2), dot(gm, ref)); if (!st.ready) { st.r0 = s.r0; st.alpha = s.alpha; st.ready = true; }
     dirty = true;
   }
-  function ring() { const out = []; for (let i = 0; i < 120; i++) { const P = (a) => [-6.61 * Math.cos(a), 0, 6.61 * Math.sin(a)], a = (i / 120) * 2 * Math.PI, m = Math.cos(a), outside = 6.61 > st.r0 * (2 / (1 + m + 1e-6)) ** st.alpha; out.push([P(a), P(a + 0.0524), outside ? [0.8, 0.1, 0.05, 1] : [0.1, 0.125, 0.135, 0.75]]); } // the sunward cap of the boundary, standing out of the sheet: darker where it turns away from the viewer
+  function ring() { const out = []; for (let i = 0; i < 120; i++) { const P = (a) => [-6.61 * Math.cos(a), 0, 6.61 * Math.sin(a)], a = (i / 120) * 2 * Math.PI, m = Math.cos(a), outside = 6.61 > st.r0 * (2 / (1 + m + 1e-6)) ** st.alpha; out.push([P(a), P(a + 0.0524), outside ? [0.8, 0.1, 0.05, 1] : [0.1, 0.125, 0.135, 1]]); } // the sunward cap of the boundary, standing out of the sheet: darker where it turns away from the viewer
     const cap = [], P = (th, ph) => { const r = st.r0 * (2 / (1 + Math.cos(th))) ** st.alpha; return [-r * Math.cos(th), r * Math.sin(th) * Math.cos(ph), r * Math.sin(th) * Math.sin(ph)]; };
-    let top = 0; while (top < 2 && P(top, 0)[1] < HALF - 0.5) top += 0.02; const N = 14, M = 28, V = [];
+    let top = 0; while (top < 2 && P(top, 0)[1] < HALF - 1.4) top += 0.02; const N = 14, M = 28, V = [];
     for (let i = 0; i <= N; i++) for (let k = 0; k <= M; k++) { const th = Math.max((i / N) * top, 1e-3), ph = (k / M) * Math.PI, a = P(th, ph), b = P(th + 0.01, ph), c = P(th, ph + 0.01); const n = norm(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]])), v = norm([eye[0] - a[0], eye[1] - a[1], eye[2] - a[2]]); V.push([a, [0.1, 0.125, 0.135, 0.05 + 0.6 * (1 - Math.abs(dot(n, v))) ** 2.4]]); }
     for (let i = 0; i < N; i++) for (let k = 0; k < M; k++) { const q = i * (M + 1) + k; cap.push(V[q], V[q + 1], V[q + M + 1], V[q + M + 1], V[q + 1], V[q + M + 2]); }
-    st.cap = cap; st.geo = out.flatMap(([a, b, c]) => { const w = 0.985, A = a.map((x) => x * w), B = b.map((x) => x * w); return [[a, c], [b, c], [A, c], [A, c], [b, c], [B, c]]; }); }
+    const rim = P.bind(null, top); for (let i = 0; i < 60; i++) out.push([rim((i / 60) * Math.PI), rim(((i + 1) / 60) * Math.PI), [0.1, 0.125, 0.135, 0.55], 0.99]);
+    st.cap = cap; st.geo = out.flatMap(([a, b, c, w = 0.955]) => { const A = a.map((x) => x * w), B = b.map((x) => x * w); return [[a, c], [b, c], [A, c], [A, c], [b, c], [B, c]]; }); }
   let prev = 0, running = true; const still = matchMedia('(prefers-reduced-motion: reduce)');
   function frame(now) {
     requestAnimationFrame(frame); if (!running || !st.ready || !W) return; const dt = Math.min((now - prev) / 1000, 0.05); prev = now;

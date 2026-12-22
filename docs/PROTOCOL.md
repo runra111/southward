@@ -39,4 +39,4 @@ Brier score and Brier skill against climatology, reliability, ROC AUC; storm-eve
 If the model does not beat a competitor, the app and README say so.
 
 ## Changes after this commit
-None yet.
+1. 22 December, before any test result was seen: the ACE real-time archive for the development years (2010 onward) was added to the training data. The first data check showed that ACE's broadcast density runs about 3 per cubic centimetre below the science record, so a model trained only on clean data would meet a different input in use. Cross-validation compares training on OMNI, on ACE real-time, and on both, always scored on ACE real-time.

@@ -73,7 +73,7 @@ def cv():
         sets.update({s: [s] for s in streams})
     out = {}
     for sname, use in sets.items():
-        for cname, k in (cand if len(use) > 1 or len(streams) == 1 else {"reg24": {}}).items():
+        for cname, k in (cand if len(streams) == 1 else {"reg48": cand["reg48"]}).items():
             t = time.time(); score = np.full(Ye.shape, np.nan)
             for f in range(5):
                 val = fe == f; Xt, Yt = [], []

@@ -8,7 +8,7 @@ from features import *
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 u = lambda y, m, d: int(datetime(y, m, d, tzinfo=timezone.utc).timestamp())
 START, END = u(1998, 1, 1), u(2027, 1, 1)
-ACE0 = u(2005, 1, 1)          # first day of the real-time archive used here
+ACE0 = u(2010, 12, 1)         # first day of the real-time archive used here
 NG = (END - START) // STEP
 
 
@@ -46,6 +46,7 @@ def ace():
     if not c.exists():
         n1 = (END - ACE0) // 60; m = {k: np.full(n1, np.nan) for k in ("bx", "by", "bz", "bt", "v", "n")}
         for f in sorted((RAW / "ace").glob("*.gz")):
+            if f.stem < "20101201": continue
             mag, pl = gzip.decompress(f.read_bytes()).split(b"\n=\n")
             for block, cols in ((mag, dict(bx=7, by=8, bz=9, bt=10)), (pl, dict(n=7, v=8))):
                 for ln in block.splitlines():
