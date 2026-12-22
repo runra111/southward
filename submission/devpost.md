@@ -54,7 +54,7 @@ Python, NumPy, scikit-learn, JavaScript, WebGL2, HTML, CSS, NOAA SWPC, NASA OMNI
 ## Links
 * Live app: https://runra111.github.io/southward/
 * Code: https://github.com/runra111/southward
-* Video: `submission/video.mp4`
+* Video: https://youtu.be/MQ2IsLvj78c
 
 ## Disclosures
 * The project was started and built during the event, from 22 December 2026.
