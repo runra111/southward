@@ -35,7 +35,7 @@ void main(){
   float U = ext.x, W = ${NEAR}.0 + U + ext.y; vec3 pos; vec3 B; float tau = 0., len, red = 0., a = 1.;
   if (kind < .5) {                                    // solar wind, moving towards Earth
     float x = ${NEAR}.0 + U - mod(s.x * W + flow * (0.9 + .2 * s.z), W);     // sunward distance in sheet units
-    float y0 = (s.y * 2. - 1.) * ext.z; float hw = halfWidth(x, 2.2);
+    float y0 = (s.y * 2. - 1.) * ext.z; float hw = halfWidth(x, .45);
     float y = sign(y0) * sqrt(y0*y0 + hw*hw*.94);
     tau = x > ${NEAR}.0 ? (x - ${NEAR}.0) / U * ${TAU}.0 : (x - ${NEAR}.0) * .5;
     vec4 w = windAt(tau); B = w.xyz; len = mix(.34, 1.25, clamp(length(B) / 32., 0., 1.));
@@ -43,15 +43,11 @@ void main(){
     if (x < shp.x + 4.) { vec2 n = mpNormal(p); float k = exp(-max(gap, 0.) / 2.) * (1. - .75 * smoothstep(0., 8., -B.z)); vec2 b = B.xz; b -= n * dot(b, n) * k; B.xz = b; }
     red = smoothstep(.5, 9., -w.z); a = (w.w < .5 || gap < .25) ? 0. : 1.;
     a *= smoothstep(0., 1.2, ${NEAR}.0 + U - x) * smoothstep(0., 1.2, x + ext.y) * step(abs(y), ext.z - .35); pos = vec3(-x, y, .04 + .1 * s.w);
-  } else if (kind < 1.5) {                            // Earth's field on the same sheet
+  } else {                            // Earth's field on the same sheet
     vec2 p = vec2(mix(-ext.y, 13., s.x), (s.y * 2. - 1.) * ext.z); float r = length(p); float gap = rmp(p.x / r) - r;
     B = inner(p); vec2 n = mpNormal(p); float k = exp(-max(gap, 0.) / 1.3); B.xz -= n * dot(B.xz, n) * k;
     len = mix(.42, .95, clamp((log(length(B)) - 2.5) / 4.5, 0., 1.)); a = (gap < .12 || r < 1.12) ? 0. : 1.;
     a *= smoothstep(0., 1.2, p.x + ext.y) * step(abs(p.y), ext.z - .35); pos = vec3(-p.x, p.y, .04 + .1 * s.w);
-  } else {                                            // filings held on the boundary in three dimensions
-    float c = mix(.999, -.86, pow(s.x, .8)), th = acos(c), ph = s.y * 2. * PI, r = rmp(c); vec3 e = vec3(c, sin(th) * sin(ph), sin(th) * cos(ph));
-    float d = .01, c2 = cos(th + d), r2 = rmp(c2); vec3 e2 = vec3(c2, sin(th + d) * sin(ph), sin(th + d) * cos(ph)); vec3 P = r * e; B = (r2 * e2 - P) / d;
-    len = .62; a = (P.x < -ext.y + 1. || abs(P.z) > ext.z - .4) ? 0. : 1.; pos = vec3(-P.x, P.z, P.y); if (P.y < 0.) a = 0.; a *= .62;
   }
   vec3 dir = normalize(vec3(-B.x, B.z, B.y) + 1e-5); float jit = (s.z - .5) * .32; float ca = cos(jit), sa = sin(jit); dir.xy = mat2(ca, sa, -sa, ca) * dir.xy;
   len *= .72 + .56 * s.w; float flat_ = length(dir.xy);
@@ -111,8 +107,8 @@ export function createScene(canvas, overlay, opts = {}) {
 
   function resize() { const r = canvas.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; for (const c of [canvas, overlay]) { c.width = Math.max(1, Math.round(W * D)); c.height = Math.max(1, Math.round(H * D)); }
     const narrow = W < 700; st.U = narrow ? 11 : 26; st.tail = narrow ? 9 : TAIL; dirty = true; }
-  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * 1.02) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.06) / 2 / Math.tan(fov / 2)) + 3;
-    const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, -fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, 0, 0], [0, 1, 0])); }
+  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * 1.02) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.13) / 2 / Math.tan(fov / 2)) + 3;
+    const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, -fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, -0.9, 0], [0, 1, 0])); }
   const project = (x, y, z = 0) => { const v = [0, 1, 3].map((r) => VP[r] * x + VP[4 + r] * y + VP[8 + r] * z + VP[12 + r]); return [(v[0] / v[2] * 0.5 + 0.5) * W, (0.5 - v[1] / v[2] * 0.5) * H]; };
   const sx = (tau) => -(NEAR + (tau / TAU) * st.U);
 
@@ -122,7 +118,7 @@ export function createScene(canvas, overlay, opts = {}) {
     o2.font = `500 ${small ? 11 : 13}px "Instrument Sans", sans-serif`; o2.textBaseline = 'middle'; o2.textAlign = 'center';
     const yb = -HALF + 0.0; for (const m of small ? [0, 30, 60] : [0, 10, 20, 30, 40, 50, 60]) { const a = project(sx(m), yb), b = project(sx(m), yb - 0.45); o2.beginPath(); o2.moveTo(...a); o2.lineTo(...b); o2.stroke(); const t = project(sx(m), yb - 1.25); o2.fillText(m ? `${m} min` : 'now', ...t); }
     const t = shp(); const nose = project(-t.r0, 0), tip = project(-t.r0, HALF - (small ? 2.4 : 1.6)); o2.setLineDash([2, 3]); o2.beginPath(); o2.moveTo(...nose); o2.lineTo(...tip); o2.stroke(); o2.setLineDash([]);
-    o2.fillStyle = '#1a2022'; o2.textAlign = small ? 'center' : 'right'; o2.fillText(`shield edge ${(t.r0 * 6371 / 1000).toFixed(0)},000 km`, tip[0] - (small ? 0 : 8), tip[1]);
+    const txt = `edge ${(t.r0 * 6.371).toFixed(0)},000 km from Earth`, tw = o2.measureText(txt).width + 14, bx = Math.min(tip[0] + 6, W - tw - 4); o2.fillStyle = '#f6f7f4'; o2.fillRect(bx, tip[1] - 11, tw, 22); o2.fillStyle = '#1a2022'; o2.textAlign = 'left'; o2.fillText(txt, bx + 7, tip[1] + 0.5);
   }
   const shp = () => ({ r0: st.r0, alpha: st.alpha });
 
@@ -135,7 +131,7 @@ export function createScene(canvas, overlay, opts = {}) {
     const FP = prog(FILING_VS, FILING_FS, ['q', 's']), LP = prog(FLAT_VS, FLAT_FS, ['p', 'c']), EP = prog(EARTH_VS, EARTH_FS, ['p']);
     const quad = buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
     // low-discrepancy seeds spread the filings evenly without a visible grid
-    const COUNT = [9500, 6500, 1500], total = Math.max(...COUNT), seeds = new Float32Array(total * 4); let rs = 7; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
+    const COUNT = [8600, 5600], total = Math.max(...COUNT), seeds = new Float32Array(total * 4); let rs = 7; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < total; i++) seeds.set([(0.5 + i * 0.7548776662) % 1, (0.5 + i * 0.569840291) % 1, rnd(), rnd()], i * 4);
     const sb = buf(seeds), fv = gl.createVertexArray(); gl.bindVertexArray(fv); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
     const sp = [], N = 48; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const P = (a, b) => { const t = (a / N) * Math.PI, f = (b / N) * 2 * Math.PI; return [Math.sin(t) * Math.cos(f), Math.cos(t), Math.sin(t) * Math.sin(f)]; }; sp.push(...P(i, j), ...P(i, j + 1), ...P(i + 1, j), ...P(i + 1, j), ...P(i, j + 1), ...P(i + 1, j + 1)); }
@@ -161,7 +157,7 @@ export function createScene(canvas, overlay, opts = {}) {
       for (const s of [1, 0]) for (const k of [0, 1]) { gl.uniform1f(FP.u.shadow, s); gl.uniform1f(FP.u.kind, k); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(COUNT[k] * f)); }
       gl.enable(gl.DEPTH_TEST); use(EP); const g = st.geom; gl.uniform4f(EP.u.axis, ...g.axis, 0); gl.uniform4f(EP.u.maxis, ...g.mag, 0); gl.uniform3f(EP.u.eye, ...eye); gl.uniform1f(EP.u.oval, ovalLat(st.kp)); gl.uniform1f(EP.u.rot, st.rot); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lt); gl.uniform1i(EP.u.land, 1); gl.bindVertexArray(ev); gl.drawArrays(gl.TRIANGLES, 0, sp.length / 3);
       use(LP); gl.bindVertexArray(lv); gl.drawArrays(gl.LINES, n.tri, n.geo);
-      gl.depthMask(false); use(FP); gl.bindVertexArray(fv); gl.uniform1f(FP.u.flow, 0); gl.uniform1f(FP.u.shadow, 0); gl.uniform1f(FP.u.kind, 2); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(COUNT[2] * f)); gl.depthMask(true); gl.bindVertexArray(null);
+      gl.bindVertexArray(null);
     };
   }
 
@@ -186,7 +182,11 @@ export function createScene(canvas, overlay, opts = {}) {
     const g = st.geom, ref = norm(cross([0, 0, 1], g.axis)), up2 = cross(g.axis, ref), gm = g.toView([Math.cos(g.gst), Math.sin(g.gst), 0]); st.rot = -Math.atan2(dot(gm, up2), dot(gm, ref)); if (!st.ready) { st.r0 = s.r0; st.alpha = s.alpha; st.ready = true; }
     dirty = true;
   }
-  function ring() { const out = []; for (let i = 0; i < 120; i++) { const P = (a) => [-6.61 * Math.cos(a), 0, 6.61 * Math.sin(a)], a = (i / 120) * 2 * Math.PI, m = Math.cos(a), outside = 6.61 > st.r0 * (2 / (1 + m + 1e-6)) ** st.alpha; out.push([P(a), P(a + 0.0524), outside ? [0.8, 0.1, 0.05, 1] : [0.1, 0.125, 0.135, 0.75]]); } st.geo = out; }
+  function ring() { const out = []; for (let i = 0; i < 120; i++) { const P = (a) => [-6.61 * Math.cos(a), 0, 6.61 * Math.sin(a)], a = (i / 120) * 2 * Math.PI, m = Math.cos(a), outside = 6.61 > st.r0 * (2 / (1 + m + 1e-6)) ** st.alpha; out.push([P(a), P(a + 0.0524), outside ? [0.8, 0.1, 0.05, 1] : [0.1, 0.125, 0.135, 0.75]]); } // hoops of the boundary, standing out of the sheet towards the viewer
+    const C = [0.1, 0.125, 0.135, 0.34], P = (th, ph) => { const r = st.r0 * (2 / (1 + Math.cos(th))) ** st.alpha; return [-r * Math.cos(th), r * Math.sin(th) * Math.cos(ph), r * Math.sin(th) * Math.sin(ph)]; }, inside = (a) => a[0] < st.tail && Math.abs(a[1]) < HALF;
+    const arc = (f, n) => { let a = f(0); for (let i = 1; i <= n; i++) { const b = f(i / n); if (inside(a) && inside(b)) out.push([a, b, C]); a = b; } };
+    for (const th of [0.35, 0.7, 1.05, 1.4, 1.75, 2.05]) arc((u) => P(th, u * Math.PI), 48); for (const ph of [0.25, 0.5, 0.75]) arc((u) => P(u * 2.3, ph * Math.PI), 60);
+    st.geo = out; }
   let prev = 0, running = true; const still = matchMedia('(prefers-reduced-motion: reduce)');
   function frame(now) {
     requestAnimationFrame(frame); if (!running || !st.ready || !W) return; const dt = Math.min((now - prev) / 1000, 0.05); prev = now;

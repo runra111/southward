@@ -6,3 +6,4 @@ submission/video.mp4
 submission/*.webm
 test-results/
 *.log
+ml/model.pkl

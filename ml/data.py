@@ -44,10 +44,10 @@ def ace():
     """The real-time ACE stream as broadcast, moved to the bow shock with a simple ballistic delay."""
     c = RAW / "ace.npz"
     if not c.exists():
-        n1 = (END - ACE0) // 60; m = {k: np.full(n1, np.nan) for k in ("by", "bz", "bt", "v", "n")}
+        n1 = (END - ACE0) // 60; m = {k: np.full(n1, np.nan) for k in ("bx", "by", "bz", "bt", "v", "n")}
         for f in sorted((RAW / "ace").glob("*.gz")):
             mag, pl = gzip.decompress(f.read_bytes()).split(b"\n=\n")
-            for block, cols in ((mag, dict(by=8, bz=9, bt=10)), (pl, dict(n=7, v=8))):
+            for block, cols in ((mag, dict(bx=7, by=8, bz=9, bt=10)), (pl, dict(n=7, v=8))):
                 for ln in block.splitlines():
                     p = ln.split()
                     i = (u(int(p[0]), int(p[1]), int(p[2])) - ACE0) // 60 + int(p[3][:2]) * 60 + int(p[3][2:])

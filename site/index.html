@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Southward: odds of a solar storm in the next 6 hours</title>
+<meta name="description" content="A model trained on 25 years of solar wind turns live spacecraft data into calibrated storm odds, and tells you whether to act.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l5 14H11z' fill='%231a2022'/%3E%3Cpath d='M16 30l5-14H11z' fill='%23d11f12'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the forecast</a>
+<header class="top">
+  <a class="mark" href="#tool"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l5 14H11z"/><path class="s" d="M16 30l5-14H11z"/></svg>Southward</a>
+  <nav aria-label="Page"><a href="#tool">Forecast</a><a href="#record">Track record</a><a href="#how">How it works</a></nav>
+  <p class="feed" id="feed" role="status">Reading the spacecraft…</p>
+</header>
+
+<main>
+<section id="tool" aria-label="Forecast">
+  <div class="lead">
+    <div class="say">
+      <h1 id="headline">Reading the solar wind…</h1>
+      <p id="sub"></p>
+    </div>
+    <table class="odds" id="odds">
+      <caption>Chance that activity reaches each storm level</caption>
+      <thead><tr><th scope="col">Storm level</th><th scope="col">1 hour</th><th scope="col">3 hours</th><th scope="col">6 hours</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="gl" role="img" aria-label="Iron filings on a sheet of paper. Left: the solar wind on its way to Earth. Right: Earth's magnetic field inside its boundary."></canvas>
+    <canvas id="ov" tabindex="0" aria-label="Drag or use the arrow keys to turn the sheet"></canvas>
+    <p class="note l" id="noteL"></p>
+    <p class="note r" id="noteR"></p>
+  </div>
+
+  <div class="bar">
+    <div class="src" id="src" role="group" aria-label="Choose what to look at"></div>
+    <button id="play" class="play" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg><span>Play</span></button>
+    <output id="clock" for="scrub"></output>
+  </div>
+  <div class="tl" id="tl">
+    <canvas id="chart" aria-hidden="true"></canvas>
+    <input id="scrub" type="range" aria-label="Moment in time" step="300">
+  </div>
+  <p class="after" id="after"></p>
+</section>
+
+<section class="act" aria-labelledby="actH">
+  <div class="who">
+    <h2 id="actH">Should you act on it?</h2>
+    <div id="roles" class="roles" role="group" aria-label="What you do"></div>
+  </div>
+  <div class="verdict" id="verdict" aria-live="polite">
+    <p class="big" id="call"></p>
+    <p id="callWhy"></p>
+  </div>
+  <div class="cost">
+    <label for="ratio">A storm you missed costs you <output id="ratioV" for="ratio"></output> as much as a needless stop</label>
+    <input id="ratio" type="range" min="0" max="8" step="1">
+    <p id="costWhy"></p>
+    <h3 id="recH">This setting, tested on storms the model never saw</h3>
+    <dl id="rec" class="rec"></dl>
+    <p class="fine" id="recNote"></p>
+  </div>
+  <p class="cite" id="cite"></p>
+</section>
+
+<section id="record" class="record" aria-labelledby="recT">
+  <div class="intro"><h2 id="recT">Tested on 2023 to 2026, trained on the 25 years before</h2>
+  <p id="recIntro"></p></div>
+  <figure class="skill"><figcaption id="skillC"></figcaption><div id="skill"></div></figure>
+  <figure class="rel"><figcaption>When it says 30%, does it happen 30% of the time? <span>Chance within 3 hours against how often it came true.</span></figcaption><div id="rel"></div></figure>
+  <figure class="strip"><figcaption id="stripC"></figcaption><div id="strip"></div></figure>
+  <div class="noaa" id="noaa"></div>
+</section>
+
+<section id="how" class="how" aria-labelledby="howT">
+  <h2 id="howT">From a spacecraft to a yes or no</h2>
+  <ol class="flow">
+    <li><b>Measure</b><span>NOAA's upstream spacecraft report wind speed, density and magnetic field every minute, about 1.5 million km sunward of Earth.</span></li>
+    <li><b>Carry forward</b><span>Each minute is moved to the time it reaches Earth. Half an hour to an hour of the future is already measured.</span></li>
+    <li><b>Predict</b><span id="howP"></span></li>
+    <li><b>Calibrate</b><span>Scores become percentages, fitted on rotations of the Sun the trees had not seen.</span></li>
+    <li><b>Decide</b><span>You act when the chance is higher than one divided by your cost ratio. That rule gives the lowest cost over many storms.</span></li>
+  </ol>
+  <div class="limits">
+    <h3>What it cannot do</h3>
+    <ul id="limits"></ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><b>Not an official warning.</b> For decisions that affect safety use <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a> or your national service.</p>
+  <p>Live data: NOAA SWPC, Kyoto Dst via NOAA. Training: NASA OMNI, SOHO archive of ACE real-time data, GFZ Hp30 and Kp (CC BY 4.0). Boundary: Shue et al. 1998. Font: Instrument Sans (OFL). <a href="https://github.com/runra111">Arnur Kuyanov</a>, 2026.</p>
+</footer>
+<noscript><p style="padding:24px">Southward runs its model in your browser, so it needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

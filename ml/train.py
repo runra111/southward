@@ -109,5 +109,41 @@ def cv():
     print(f"classifiers BSS 1h {np.round(res[:4],3)} 3h {np.round(res[4:8],3)} 6h {np.round(res[8:],3)} mean {np.mean(res):.4f} {time.time()-t:.0f}s")
 
 
+def newell_kp(X):
+    """Newell et al. (2008) Kp = 0.05 + 2.244e-4 dPhi/dt + 2.844e-6 n^1/2 v^2, on the last hour plus the wind in transit."""
+    c = lambda n: X[:, FEATURES.index(n)].astype(float)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        cpl = np.nanmean(np.stack([c("cpl_1h"), c("t_cpl")]), 0)
+    v = np.where(np.isfinite(c("v_1h")), c("v_1h"), 400.0); n = np.where(np.isfinite(c("n_1h")), c("n_1h"), 5.0)
+    return 0.05 + 2.244e-4 * np.nan_to_num(cpl, nan=2000.0) + 2.844e-6 * np.sqrt(n) * v ** 2
+
+
+CHOSEN = dict(max_leaf_nodes=48)                               # set after cross-validation, see docs/PROTOCOL.md
+
+
+def final():
+    D = {"omni": load("omni", u(1998, 1, 3), DEV_END), "ace": load("ace", ACE0 + 2 * 86400, DEV_END)}
+    F = {s: folds(D[s][2]) for s in D}; rng = np.random.default_rng(0); Xe, Ye, se = D["ace"]; fe = F["ace"]
+    score = np.full(Ye.shape, np.nan)
+    for f in range(5):
+        val = fe == f; vs = se[val]; Xt, Yt = [], []
+        for s in D:
+            X, Y, sl = D[s]; pos = np.clip(np.searchsorted(vs, sl), 1, len(vs) - 1); near = np.minimum(np.abs(sl - vs[pos - 1]), np.abs(vs[pos] - sl)) <= 48
+            m = ~near & (F[s] != f); Xt.append(X[m]); Yt.append(Y[m])
+        Xt = mask(np.concatenate(Xt), rng); Yt = np.concatenate(Yt)
+        for h in range(3): score[val, h] = reg(**CHOSEN).fit(Xt, Yt[:, h]).predict(Xe[val])
+        print("fold", f, flush=True)
+    nw = newell_kp(Xe); kl = np.nan_to_num(Xe[:, FEATURES.index("kp_last")], nan=2.0)
+    iso = lambda x, y: IsotonicRegression(out_of_bounds="clip").fit(x, y)
+    hit = lambda h, g: (Ye[:, h] >= G[g]).astype(float)
+    out = dict(links=[[fit_link(score[:, h], hit(h, g)) for g in range(4)] for h in range(3)], iso_kp=[[iso(kl, hit(h, g)) for g in range(4)] for h in range(3)],
+               iso_nw=[[iso(nw, hit(h, g)) for g in range(4)] for h in range(3)], base=[[float(hit(h, g).mean()) for g in range(4)] for h in range(3)], newell=newell_kp)
+    out["cv"] = [round(1 - brier(out["links"][h][g].predict_proba(design(score[:, h]))[:, 1], hit(h, g)) / brier(out["base"][h][g], hit(h, g)), 3) for h in range(3) for g in range(4)]
+    X = mask(np.concatenate([D[s][0] for s in D]), rng); Y = np.concatenate([D[s][1] for s in D])
+    out["models"] = [reg(**CHOSEN).fit(X, Y[:, h]) for h in range(3)]; out["rows"] = len(X); out["features"] = FEATURES
+    pickle.dump(out, open(ROOT / "ml" / "model.pkl", "wb")); print("saved", len(X), out["cv"])
+
+
 if __name__ == "__main__":
-    {"cv": cv}[sys.argv[1]]()
+    {"cv": cv, "final": final}[sys.argv[1]]()
