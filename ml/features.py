@@ -38,7 +38,7 @@ def ffill(x, limit):
 
 
 def mean_back(x, t, k):
-    c = np.r_[0, np.cumsum(np.nan_to_num(x))]; n = np.r_[0, np.cumsum(np.isfinite(x))]
+    c = np.r_[0, np.cumsum(np.nan_to_num(x), dtype=np.float64)]; n = np.r_[0, np.cumsum(np.isfinite(x))]     # 32-bit sums over years lose digits
     d = n[t + 1] - n[t + 1 - k]
     return np.where(d * 3 >= k, (c[t + 1] - c[t + 1 - k]) / np.maximum(d, 1), np.nan)   # at least a third present
 
@@ -57,6 +57,7 @@ def ext_back(x, t, k, fn):
 
 def rows(wind, known_from, t, idx):
     """wind: dict v,n,by,bz,bt on the grid; t: issue steps (>= 288); idx: dict of index arrays per issue time."""
+    wind = {k: x.astype(np.float64) for k, x in wind.items()}
     v, n = ffill(wind["v"], 36), ffill(wind["n"], 12)
     by, bz, bt = wind["by"], wind["bz"], wind["bt"]
     cpl = coupling(v, by, bz); p = 1.6726e-6 * n * v ** 2; vbs = v * np.maximum(-bz, 0) * 1e-3

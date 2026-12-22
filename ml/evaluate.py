@@ -37,14 +37,15 @@ def events(p, slots, g, H, thr):
         k = int(np.argmax(w)); 
         while k + 1 < len(w) and w[k + 1]: k += 1
         lead.append(k * 30)
-    on = np.flatnonzero(al); false = true = 0
+    on = np.flatnonzero(al); false = true = near = 0
     if len(on):
         cut = np.flatnonzero(np.diff(on) > 6); A = np.r_[on[0], on[cut + 1]]; B = np.r_[on[cut], on[-1]]
         for a, b in zip(A, B):
             if np.nanmax(hp[a:b + 2 * H]) >= G[g]: true += 1
-            else: false += 1
+            else:
+                false += 1; near += bool(np.nanmax(hp[a:b + 2 * H]) >= (G[g - 1] if g else 3.667))
     yrs = len(slots) / 17532; L = [x for x in lead if x is not None]
-    return dict(storms=len(S), hit=len(L), lead=float(np.median(L)) if L else None, false=false, alarms=false + true, falseYear=round(false / yrs, 1)), S, lead
+    return dict(storms=len(S), hit=len(L), lead=float(np.median(L)) if L else None, false=false, near=near, alarms=false + true, falseYear=round(false / yrs, 1)), S, lead
 
 
 def noaa(P, slots):
