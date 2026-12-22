@@ -60,16 +60,17 @@ def ace():
 
 
 DIST_KM = 1.41e6                # L1 to the bow shock nose
+WIN = int(__import__('os').environ.get('WIN', 30))       # minutes in the trailing median of speed
 
 
 def propagate(m, t0):
-    """1-minute measurements -> 5-minute arrival grid. Speed is the 30-minute trailing median, held up to 3 hours."""
+    """1-minute measurements -> 5-minute arrival grid. Speed is a trailing median, held up to 3 hours."""
     n = len(m["bz"]); v = m["v"].copy(); v[(v < 200) | (v > 3000)] = np.nan
     from numpy.lib.stride_tricks import sliding_window_view
-    pad = np.r_[np.full(29, np.nan), v]
+    pad = np.r_[np.full(WIN - 1, np.nan), v]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        med = np.nanmedian(sliding_window_view(pad, 30), 1)
+        med = np.nanmedian(sliding_window_view(pad, WIN), 1)
     med = np.where(np.isfinite(med), med, np.nan); med = ffill(med, 180); med = np.where(np.isfinite(med), med, 400.0)
     arrive = np.arange(n) + DIST_KM / med / 60                                      # minutes since t0
     g = ((arrive * 60 + t0 - START) // STEP).astype(int); keep = g < NG

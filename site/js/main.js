@@ -69,8 +69,8 @@ function render() {
 }
 function after() {
   const s = S.s, e = $('after'); if (!s.hp) { const o = s.official.filter((q) => q.t + 10800 > S.t).slice(0, 8); e.innerHTML = s.mode === 'live' && o.length ? `NOAA's own forecast for the next 24 hours peaks at Kp ${Math.max(...o.map((q) => q.kp)).toFixed(1)}. <a href="https://www.swpc.noaa.gov/products/3-day-forecast">See the official forecast</a>` : s.mode === 'sample' ? 'This is a stored day, kept so the tool can be tried without a connection. Try a past storm too.' : ''; return; }
-  const w = [...s.hp].filter(([t]) => t >= S.t && t < S.t + 6 * 3600), hit = w.find(([, v]) => v >= LEVEL[S.li]), mx = Math.max(...w.map((x) => x[1]));
-  e.textContent = !w.length ? '' : hit ? `What happened next: ${LEVELS[S.li]} was reached ${hit[0] - S.t < 1800 ? 'within the half hour' : `${Math.floor((hit[0] - S.t) / 3600)} h ${String(Math.round(((hit[0] - S.t) % 3600) / 60)).padStart(2, '0')} min later`}. The 6-hour peak was Hp30 ${mx.toFixed(1)}.` : `What happened next: ${LEVELS[S.li]} was not reached in 6 hours. The peak was Hp30 ${mx.toFixed(1)}.`;
+  const w = [...s.hp].filter(([t]) => t >= S.t && t < S.t + 6 * 3600), hit = w.find(([, v]) => v >= LEVEL[S.li]), mx = Math.max(...w.map((x) => x[1])), on = s.hp.get(Math.floor(S.t / 1800) * 1800 - 1800) >= LEVEL[S.li];
+  e.textContent = !w.length ? '' : on ? `Looking back, activity was already at ${LEVELS[S.li]} in the half hour before this moment. The peak over the next 6 hours was Hp30 ${mx.toFixed(1)}.` : hit ? `What happened next: ${LEVELS[S.li]} was reached ${hit[0] - S.t < 1800 ? 'within the half hour' : `${Math.floor((hit[0] - S.t) / 3600)} h ${String(Math.round(((hit[0] - S.t) % 3600) / 60)).padStart(2, '0')} min later`}. The 6-hour peak was Hp30 ${mx.toFixed(1)}.` : `What happened next: ${LEVELS[S.li]} was not reached in 6 hours. The peak was Hp30 ${mx.toFixed(1)}.`;
 }
 function decide(m, role, act, h) {
   const p = m.P[h][S.li], go = !m.stale && p >= act; $('call').textContent = m.stale ? 'No data, no advice' : go ? role.go : role.no; $('call').classList.toggle('go', go);

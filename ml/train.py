@@ -69,7 +69,7 @@ def cv():
     Xe, Ye, se = D[ev]; fe = F[ev]
     cand = {"reg24": dict(), "reg48": dict(max_leaf_nodes=48), "reg24slow": dict(learning_rate=0.03, max_iter=500), "reg12": dict(max_leaf_nodes=12, max_iter=300)}
     sets = {"+".join(streams): streams}
-    if len(streams) > 1:
+    if len(streams) > 1 and "quick" not in sys.argv:
         sets.update({s: [s] for s in streams})
     out = {}
     for sname, use in sets.items():
@@ -93,6 +93,7 @@ def cv():
                     res.append(1 - brier(p, y) / brier(y.mean(), y))
             out[f"{sname}|{cname}"] = res
             print(f"{sname:10s} {cname:10s} BSS 1h {np.round(res[:4],3)} 3h {np.round(res[4:8],3)} 6h {np.round(res[8:],3)} mean {np.mean(res):.4f} {time.time()-t:.0f}s", flush=True)
+    if "quick" in sys.argv: return
     # direct classifiers, one per level and horizon
     res = []; t = time.time()
     for h in range(3):

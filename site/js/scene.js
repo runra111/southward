@@ -107,7 +107,7 @@ export function createScene(canvas, overlay, opts = {}) {
 
   function resize() { const r = canvas.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; for (const c of [canvas, overlay]) { c.width = Math.max(1, Math.round(W * D)); c.height = Math.max(1, Math.round(H * D)); }
     const narrow = W < 700; st.U = narrow ? 11 : 34; st.tail = narrow ? 9 : TAIL; dirty = true; }
-  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * (W < 700 ? 1.1 : 1.02)) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.13) / 2 / Math.tan(fov / 2)) + 3;
+  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * 1.1) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.2) / 2 / Math.tan(fov / 2)) + 3;
     const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, 0.5, 0], [0, 1, 0])); }
   const project = (x, y, z = 0) => { const v = [0, 1, 3].map((r) => VP[r] * x + VP[4 + r] * y + VP[8 + r] * z + VP[12 + r]); return [(v[0] / v[2] * 0.5 + 0.5) * W, (0.5 - v[1] / v[2] * 0.5) * H]; };
   const sx = (tau) => -(NEAR + (tau / TAU) * st.U);
