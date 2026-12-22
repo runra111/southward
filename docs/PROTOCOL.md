@@ -40,3 +40,5 @@ If the model does not beat a competitor, the app and README say so.
 
 ## Changes after this commit
 1. 22 December, before any test result was seen: the ACE real-time archive for the development years (2010 onward) was added to the training data. The first data check showed that ACE's broadcast density runs about 3 per cubic centimetre below the science record, so a model trained only on clean data would meet a different input in use. Cross-validation compares training on OMNI, on ACE real-time, and on both, always scored on ACE real-time.
+
+2. 22 December, settings fixed from cross-validation on development data, before the test period was scored: one boosted regression per horizon (250 trees, 48 leaves) predicting the peak Hp30, trained on OMNI and ACE real-time together, then a logistic link per level. Mean Brier skill on ACE real-time, 2010 to 2022: both streams 0.343, ACE only 0.332, OMNI only 0.323, separate classifiers per level 0.325. Logs are in `docs/logs/`.

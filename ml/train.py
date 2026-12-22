@@ -124,25 +124,37 @@ CHOSEN = dict(max_leaf_nodes=48)                               # set after cross
 
 def final():
     D = {"omni": load("omni", u(1998, 1, 3), DEV_END), "ace": load("ace", ACE0 + 2 * 86400, DEV_END)}
-    F = {s: folds(D[s][2]) for s in D}; rng = np.random.default_rng(0); Xe, Ye, se = D["ace"]; fe = F["ace"]
-    score = np.full(Ye.shape, np.nan)
+    F = {s: folds(D[s][2]) for s in D}; rng = np.random.default_rng(0); score = {s: np.full(D[s][1].shape, np.nan) for s in D}
     for f in range(5):
-        val = fe == f; vs = se[val]; Xt, Yt = [], []
+        Xt, Yt = [], []; vs = np.unique(np.concatenate([D[s][2][F[s] == f] for s in D]))
         for s in D:
             X, Y, sl = D[s]; pos = np.clip(np.searchsorted(vs, sl), 1, len(vs) - 1); near = np.minimum(np.abs(sl - vs[pos - 1]), np.abs(vs[pos] - sl)) <= 48
             m = ~near & (F[s] != f); Xt.append(X[m]); Yt.append(Y[m])
         Xt = mask(np.concatenate(Xt), rng); Yt = np.concatenate(Yt)
-        for h in range(3): score[val, h] = reg(**CHOSEN).fit(Xt, Yt[:, h]).predict(Xe[val])
+        for h in range(3):
+            r = reg(**CHOSEN).fit(Xt, Yt[:, h])
+            for s in D: score[s][F[s] == f, h] = r.predict(D[s][0][F[s] == f])
         print("fold", f, flush=True)
-    nw = newell_kp(Xe); kl = np.nan_to_num(Xe[:, FEATURES.index("kp_last")], nan=2.0)
-    iso = lambda x, y: IsotonicRegression(out_of_bounds="clip").fit(x, y)
-    hit = lambda h, g: (Ye[:, h] >= G[g]).astype(float)
-    out = dict(links=[[fit_link(score[:, h], hit(h, g)) for g in range(4)] for h in range(3)], iso_kp=[[iso(kl, hit(h, g)) for g in range(4)] for h in range(3)],
-               iso_nw=[[iso(nw, hit(h, g)) for g in range(4)] for h in range(3)], base=[[float(hit(h, g).mean()) for g in range(4)] for h in range(3)], newell=newell_kp)
-    out["cv"] = [round(1 - brier(out["links"][h][g].predict_proba(design(score[:, h]))[:, 1], hit(h, g)) / brier(out["base"][h][g], hit(h, g)), 3) for h in range(3) for g in range(4)]
+    Xe, Ye, _ = D["ace"]; fe = F["ace"]; hit = lambda s, h, g: (D[s][1][:, h] >= G[g]).astype(float)
+    # which out-of-fold scores should set the percentages: real-time only, or both records (more extreme storms)?
+    val = {}
+    for name, use in (("ace", ["ace"]), ("both", ["omni", "ace"])):
+        val[name] = []
+        for h in range(3):
+            for g in range(4):
+                y = hit("ace", h, g); p = np.empty(len(y))
+                for f in range(5):
+                    l = fit_link(np.concatenate([score[s][F[s] != f, h] for s in use]), np.concatenate([hit(s, h, g)[F[s] != f] for s in use])); p[fe == f] = l.predict_proba(design(score["ace"][fe == f, h]))[:, 1]
+                val[name].append(round(1 - brier(p, y) / brier(y.mean(), y), 3))
+        print("link from", name, val[name], round(float(np.mean(val[name])), 4), flush=True)
+    best = max(val, key=lambda k: np.mean(val[k])); use = ["ace"] if best == "ace" else ["omni", "ace"]
+    nw = newell_kp(Xe); kl = np.nan_to_num(Xe[:, FEATURES.index("kp_last")], nan=2.0); iso = lambda x, y: IsotonicRegression(out_of_bounds="clip").fit(x, y)
+    out = dict(links=[[fit_link(np.concatenate([score[s][:, h] for s in use]), np.concatenate([hit(s, h, g) for s in use])) for g in range(4)] for h in range(3)], linkFrom=best, cv=val[best],
+               iso_kp=[[iso(kl, hit("ace", h, g)) for g in range(4)] for h in range(3)], iso_nw=[[iso(nw, hit("ace", h, g)) for g in range(4)] for h in range(3)],
+               base=[[float(hit("ace", h, g).mean()) for g in range(4)] for h in range(3)], newell=newell_kp)
     X = mask(np.concatenate([D[s][0] for s in D]), rng); Y = np.concatenate([D[s][1] for s in D])
     out["models"] = [reg(**CHOSEN).fit(X, Y[:, h]) for h in range(3)]; out["rows"] = len(X); out["features"] = FEATURES
-    pickle.dump(out, open(ROOT / "ml" / "model.pkl", "wb")); print("saved", len(X), out["cv"])
+    pickle.dump(out, open(ROOT / "ml" / "model.pkl", "wb")); print("saved", len(X), "link from", best)
 
 
 if __name__ == "__main__":
