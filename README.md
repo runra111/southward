@@ -73,6 +73,9 @@ python tests/serve.py 8101 site      # then open http://127.0.0.1:8101/
 ```
 Any static server works; all paths are relative. `?show=2024-05`, `2024-06`, `2024-10`, `2023-04` or `sample` opens a replay, `?flat` turns WebGL off.
 
+## Deploy it
+The app is the folder `site/`. On GitHub Pages either choose the source "GitHub Actions" (the workflow in `.github/workflows/pages.yml` runs the unit tests and publishes `site/`), or choose branch `main`, folder `/ (root)`: the root page then forwards to `site/`.
+
 ## Test it
 ```
 npm test                             # Node 20+, no packages: browser forecast equals Python, no use of future data

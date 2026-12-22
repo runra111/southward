@@ -42,7 +42,7 @@ p{max-width:68ch}
 .src,.roles{display:flex;flex-wrap:wrap;border:1px solid var(--ink)}
 .src button,.roles button{background:none;border:0;border-right:1px solid var(--ink);padding:8px 14px;cursor:pointer;font-size:16px}
 .src button{margin-right:-1px}.src button:last-child,.roles button:last-child{border-right:0}
-.src button:hover,.roles button:hover{background:#dde1de}
+.src button:not([aria-pressed=true]):hover{background:#dde1de}
 .src [aria-pressed=true],.roles [aria-pressed=true]{background:var(--ink);color:#fff}
 .play{display:flex;align-items:center;gap:8px;background:none;border:0;padding:8px 4px;cursor:pointer;min-width:84px}.play svg{width:16px;height:16px}.play path{fill:var(--red)}
 #clock{margin-left:auto;font-size:17px;font-weight:600}
@@ -55,7 +55,7 @@ p{max-width:68ch}
 .act{margin-top:56px;background:var(--ink);color:#f2f4f1;padding:44px var(--pad) 40px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 32px}
 .act :focus-visible{outline-color:#fff}
 .who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
-.roles,.roles button{border-color:#7b878b}.roles button:hover{background:#2c3538}.roles [aria-pressed=true]{background:#f2f4f1;color:var(--ink)}
+.roles,.roles button{border-color:#7b878b}.roles button:not([aria-pressed=true]):hover{background:#2c3538}.roles [aria-pressed=true]{background:#f2f4f1;color:var(--ink)}
 .verdict{grid-column:1/span 6}
 .big{font-size:clamp(32px,4vw,60px);line-height:1.04;letter-spacing:-.032em;text-wrap:balance;max-width:16ch}
 .big.go{color:#ff7a6b}
