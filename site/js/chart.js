@@ -56,7 +56,7 @@ export function drawReliability(host, ev, h = 1) {
 export function drawStorms(host, ev) {
   const small = host.clientWidth < 700, W = small ? 700 : 1360, H = small ? 330 : 280, b = H - 40, S = ev.storms, a = Date.UTC(2023, 0) / 1000, z = Date.UTC(2027, 0) / 1000, X = (t) => 60 + ((t - a) / (z - a)) * (W - 74), Y = (m) => b - (m / 180) * (b - 14), fs = small ? 'font-size:22px' : '';
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Warning time before each strong storm' });
-  for (const m of [0, 60, 120, 180]) { svg.append(el('line', { x1: 60, x2: W - 14, y1: Y(m), y2: Y(m), stroke: RULE })); svg.append(el('text', { x: 50, y: Y(m) + 5, 'text-anchor': 'end', style: fs }, m ? `${m / 60} h` : '0')); }
+  for (const m of [0, 60, 120, 180]) { svg.append(el('line', { x1: 60, x2: W - 14, y1: Y(m), y2: Y(m), stroke: RULE })); svg.append(el('text', { x: 50, y: Y(m) + 5, 'text-anchor': 'end', style: fs }, m ? `${m / 60} h${m === 180 ? "+" : ""}` : "0")); }
   for (const y of [2023, 2024, 2025, 2026]) svg.append(el('text', { x: X(Date.UTC(y, 0) / 1000), y: H - 4, style: fs }, y));
   for (const s of S) { const r = 4 + (s.peak - 6.6) * 2.4, x = X(s.t), q = s.lead === null, d = el('circle', { cx: x, cy: q ? b + 9 : Y(s.lead), r, fill: q ? 'none' : RED, stroke: q ? INK : '#fff', 'stroke-width': q ? 1.6 : 0.8, 'fill-opacity': 0.85 }); if (!q) svg.append(el('line', { x1: x, x2: x, y1: b, y2: Y(s.lead) + r, stroke: RED, 'stroke-opacity': 0.5 })); d.append(el('title', {}, `${new Date(s.t * 1000).toUTCString().slice(5, 22)} UT, peak ${s.peak.toFixed(1)}, ${q ? 'no warning' : s.lead + ' minutes ahead'}`)); svg.append(d); }
   host.replaceChildren(svg);

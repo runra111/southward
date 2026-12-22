@@ -4,30 +4,30 @@ ace 67368
   persistence   0.305  0.275  0.258  0.154  0.307  0.272  0.240  0.188  0.291  0.258  0.209  0.222
   newell        0.409  0.387  0.409  0.445  0.399  0.362  0.361  0.399  0.356  0.315  0.303  0.318
 {"days": 1159, "issued": "22 UT", "window": "00-03 UT", "G1": {"cases": 77, "noaaWarnings": 139, "noaaHits": 40, "ourWarnings": 139, "ourHits": 61, "noaaAuc": 0.836, "ourAuc": 0.946}, "G2": {"cases": 25, "noaaWarnings": 36, "noaaHits": 9, "ourWarnings": 36, "ourHits": 14, "noaaAuc": 0.872, "ourAuc": 0.923}}
-G1 3h {'storms': 262, 'hit': 252, 'lead': 180.0, 'false': 802, 'near': 292, 'alarms': 1095, 'falseYear': 208.7}
-G1 3h {'storms': 262, 'hit': 236, 'lead': 150.0, 'false': 676, 'near': 328, 'alarms': 1005, 'falseYear': 175.9}
-G1 3h {'storms': 262, 'hit': 222, 'lead': 120.0, 'false': 528, 'near': 321, 'alarms': 888, 'falseYear': 137.4}
-G1 3h {'storms': 262, 'hit': 210, 'lead': 90.0, 'false': 407, 'near': 275, 'alarms': 785, 'falseYear': 105.9}
-G1 3h {'storms': 262, 'hit': 203, 'lead': 90.0, 'false': 329, 'near': 240, 'alarms': 714, 'falseYear': 85.6}
-G1 3h {'storms': 262, 'hit': 186, 'lead': 90.0, 'false': 281, 'near': 218, 'alarms': 664, 'falseYear': 73.1}
-G1 3h {'storms': 262, 'hit': 176, 'lead': 60.0, 'false': 235, 'near': 188, 'alarms': 618, 'falseYear': 61.2}
-G1 3h {'storms': 262, 'hit': 148, 'lead': 60.0, 'false': 171, 'near': 144, 'alarms': 560, 'falseYear': 44.5}
-G1 3h {'storms': 262, 'hit': 123, 'lead': 30.0, 'false': 130, 'near': 116, 'alarms': 505, 'falseYear': 33.8}
-G1 3h {'storms': 262, 'hit': 99, 'lead': 30.0, 'false': 80, 'near': 72, 'alarms': 421, 'falseYear': 20.8}
-G1 3h {'storms': 262, 'hit': 69, 'lead': 30.0, 'false': 44, 'near': 39, 'alarms': 363, 'falseYear': 11.5}
-G1 3h {'storms': 262, 'hit': 47, 'lead': 30.0, 'false': 19, 'near': 18, 'alarms': 283, 'falseYear': 4.9}
-G3 3h {'storms': 62, 'hit': 53, 'lead': 120.0, 'false': 257, 'near': 112, 'alarms': 322, 'falseYear': 66.9}
-G3 3h {'storms': 62, 'hit': 50, 'lead': 90.0, 'false': 173, 'near': 93, 'alarms': 238, 'falseYear': 45.0}
-G3 3h {'storms': 62, 'hit': 48, 'lead': 90.0, 'false': 104, 'near': 70, 'alarms': 170, 'falseYear': 27.1}
-G3 3h {'storms': 62, 'hit': 48, 'lead': 60.0, 'false': 88, 'near': 65, 'alarms': 154, 'falseYear': 22.9}
-G3 3h {'storms': 62, 'hit': 45, 'lead': 60.0, 'false': 73, 'near': 54, 'alarms': 139, 'falseYear': 19.0}
-G3 3h {'storms': 62, 'hit': 45, 'lead': 60.0, 'false': 62, 'near': 49, 'alarms': 129, 'falseYear': 16.1}
-G3 3h {'storms': 62, 'hit': 41, 'lead': 60.0, 'false': 53, 'near': 40, 'alarms': 118, 'falseYear': 13.8}
-G3 3h {'storms': 62, 'hit': 32, 'lead': 30.0, 'false': 33, 'near': 27, 'alarms': 98, 'falseYear': 8.6}
-G3 3h {'storms': 62, 'hit': 21, 'lead': 30.0, 'false': 13, 'near': 12, 'alarms': 70, 'falseYear': 3.4}
-G3 3h {'storms': 62, 'hit': 13, 'lead': 30.0, 'false': 10, 'near': 9, 'alarms': 56, 'falseYear': 2.6}
-G3 3h {'storms': 62, 'hit': 5, 'lead': 30.0, 'false': 4, 'near': 4, 'alarms': 39, 'falseYear': 1.0}
-G3 3h {'storms': 62, 'hit': 1, 'lead': 30.0, 'false': 0, 'near': 0, 'alarms': 19, 'falseYear': 0.0}
+G1 3h {'storms': 262, 'hit': 252, 'late': 2, 'lead': 180.0, 'false': 802, 'near': 292, 'alarms': 1095, 'falseYear': 208.7}
+G1 3h {'storms': 262, 'hit': 236, 'late': 3, 'lead': 150.0, 'false': 676, 'near': 328, 'alarms': 1005, 'falseYear': 175.9}
+G1 3h {'storms': 262, 'hit': 222, 'late': 8, 'lead': 120.0, 'false': 528, 'near': 321, 'alarms': 888, 'falseYear': 137.4}
+G1 3h {'storms': 262, 'hit': 210, 'late': 12, 'lead': 90.0, 'false': 407, 'near': 275, 'alarms': 785, 'falseYear': 105.9}
+G1 3h {'storms': 262, 'hit': 203, 'late': 12, 'lead': 90.0, 'false': 329, 'near': 240, 'alarms': 714, 'falseYear': 85.6}
+G1 3h {'storms': 262, 'hit': 186, 'late': 15, 'lead': 90.0, 'false': 281, 'near': 218, 'alarms': 664, 'falseYear': 73.1}
+G1 3h {'storms': 262, 'hit': 176, 'late': 16, 'lead': 60.0, 'false': 235, 'near': 188, 'alarms': 618, 'falseYear': 61.2}
+G1 3h {'storms': 262, 'hit': 148, 'late': 16, 'lead': 60.0, 'false': 171, 'near': 144, 'alarms': 560, 'falseYear': 44.5}
+G1 3h {'storms': 262, 'hit': 123, 'late': 15, 'lead': 30.0, 'false': 130, 'near': 116, 'alarms': 505, 'falseYear': 33.8}
+G1 3h {'storms': 262, 'hit': 99, 'late': 16, 'lead': 30.0, 'false': 80, 'near': 72, 'alarms': 421, 'falseYear': 20.8}
+G1 3h {'storms': 262, 'hit': 69, 'late': 18, 'lead': 30.0, 'false': 44, 'near': 39, 'alarms': 363, 'falseYear': 11.5}
+G1 3h {'storms': 262, 'hit': 47, 'late': 15, 'lead': 30.0, 'false': 19, 'near': 18, 'alarms': 283, 'falseYear': 4.9}
+G3 3h {'storms': 62, 'hit': 53, 'late': 6, 'lead': 120.0, 'false': 257, 'near': 112, 'alarms': 322, 'falseYear': 66.9}
+G3 3h {'storms': 62, 'hit': 50, 'late': 5, 'lead': 90.0, 'false': 173, 'near': 93, 'alarms': 238, 'falseYear': 45.0}
+G3 3h {'storms': 62, 'hit': 48, 'late': 5, 'lead': 90.0, 'false': 104, 'near': 70, 'alarms': 170, 'falseYear': 27.1}
+G3 3h {'storms': 62, 'hit': 48, 'late': 5, 'lead': 60.0, 'false': 88, 'near': 65, 'alarms': 154, 'falseYear': 22.9}
+G3 3h {'storms': 62, 'hit': 45, 'late': 5, 'lead': 60.0, 'false': 73, 'near': 54, 'alarms': 139, 'falseYear': 19.0}
+G3 3h {'storms': 62, 'hit': 45, 'late': 5, 'lead': 60.0, 'false': 62, 'near': 49, 'alarms': 129, 'falseYear': 16.1}
+G3 3h {'storms': 62, 'hit': 41, 'late': 8, 'lead': 60.0, 'false': 53, 'near': 40, 'alarms': 118, 'falseYear': 13.8}
+G3 3h {'storms': 62, 'hit': 32, 'late': 9, 'lead': 30.0, 'false': 33, 'near': 27, 'alarms': 98, 'falseYear': 8.6}
+G3 3h {'storms': 62, 'hit': 21, 'late': 11, 'lead': 30.0, 'false': 13, 'near': 12, 'alarms': 70, 'falseYear': 3.4}
+G3 3h {'storms': 62, 'hit': 13, 'late': 10, 'lead': 30.0, 'false': 10, 'near': 9, 'alarms': 56, 'falseYear': 2.6}
+G3 3h {'storms': 62, 'hit': 5, 'late': 8, 'lead': 30.0, 'false': 4, 'near': 4, 'alarms': 39, 'falseYear': 1.0}
+G3 3h {'storms': 62, 'hit': 1, 'late': 5, 'lead': 30.0, 'false': 0, 'near': 0, 'alarms': 19, 'falseYear': 0.0}
 omni 64962
   model         0.553  0.536  0.543  0.539  0.543  0.519  0.496  0.485  0.500  0.457  0.417  0.406
   noindex       0.541  0.522  0.530  0.530  0.533  0.506  0.484  0.468  0.495  0.449  0.406  0.387

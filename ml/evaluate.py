@@ -29,11 +29,11 @@ def events(p, slots, g, H, thr):
     """Storm hits with warning time, and false alarms per year, for one level, horizon and threshold."""
     have = np.full(slots.max() + 200, np.nan); have[slots] = p; al = np.nan_to_num(have, nan=0) >= thr
     S = [s for s in storms(hp, G[g]) if slots[0] <= s[0] <= slots[-1] and np.isfinite(have[int(s[0]) - 2 * H:int(s[0]) + 1]).any()]
-    lead = []
-    for a, _, _ in S:
+    lead = []; late = 0        # late: warned within the hour after the level was reached, and before the storm's peak
+    for a, b, _ in S:
         w = al[int(a) - 2 * H:int(a) + 1][::-1]           # newest first; index 0 = issued as the storm half hour begins
         if not w[:3].any():
-            lead.append(None); continue
+            lead.append(None); pk = int(a) + int(np.nanargmax(hp[int(a):int(b) + 1])); late += bool(al[int(a) + 1:min(int(a) + 2, pk) + 1].any()); continue
         k = int(np.argmax(w)); 
         while k + 1 < len(w) and w[k + 1]: k += 1
         lead.append(k * 30)
@@ -45,7 +45,7 @@ def events(p, slots, g, H, thr):
             else:
                 false += 1; near += bool(np.nanmax(hp[a:b + 2 * H]) >= (G[g - 1] if g else 3.667))
     yrs = len(slots) / 17532; L = [x for x in lead if x is not None]
-    return dict(storms=len(S), hit=len(L), lead=float(np.median(L)) if L else None, false=false, near=near, alarms=false + true, falseYear=round(false / yrs, 1)), S, lead
+    return dict(storms=len(S), hit=len(L), late=late, lead=float(np.median(L)) if L else None, false=false, near=near, alarms=false + true, falseYear=round(false / yrs, 1)), S, lead
 
 
 def noaa(P, slots):

@@ -3,6 +3,7 @@ node_modules/
 .venv/
 __pycache__/
 submission/video.mp4
+submission/vid/
 submission/*.webm
 test-results/
 *.log
