@@ -4,7 +4,7 @@
 // The boundary is Shue et al. (1998). Inside it the filings follow a dipole plus an image dipole and a simple tail (illustration).
 import { shue } from './features.js';
 
-const NEAR = 13, TAIL = 17, HALF = 12.5, TAU = 60, SLOTS = 80;    // Earth radii, minutes, texture width
+const NEAR = 13, TAIL = 18, HALF = 10.2, TAU = 60, SLOTS = 80;    // Earth radii, minutes, texture width
 const COL = { paper: [0.925, 0.933, 0.921], ink: [0.1, 0.125, 0.135], red: [0.82, 0.12, 0.07] };
 
 const COMMON = `#version 300 es
@@ -38,7 +38,7 @@ void main(){
     float y0 = (s.y * 2. - 1.) * ext.z; float hw = halfWidth(x, .45);
     float y = sign(y0) * sqrt(y0*y0 + hw*hw*.94);
     tau = x > ${NEAR}.0 ? (x - ${NEAR}.0) / U * ${TAU}.0 : (x - ${NEAR}.0) * .5;
-    vec4 w = windAt(tau); B = w.xyz; len = mix(.34, 1.25, clamp(length(B) / 32., 0., 1.));
+    vec4 w = windAt(tau); B = w.xyz; len = mix(.46, 1.3, clamp(length(B) / 32., 0., 1.));
     vec2 p = vec2(x, y); float r = length(p), th = atan(abs(y), x), gap = r - rmp(cos(th));
     if (x < shp.x + 4.) { vec2 n = mpNormal(p); float k = exp(-max(gap, 0.) / 2.) * (1. - .75 * smoothstep(0., 8., -B.z)); vec2 b = B.xz; b -= n * dot(b, n) * k; B.xz = b; }
     red = smoothstep(.5, 9., -w.z); a = (w.w < .5 || gap < .25) ? 0. : 1.;
@@ -101,13 +101,13 @@ export const ovalLat = (k) => { const T = [66.5, 64.5, 62.4, 60.4, 58.3, 56.3, 5
 
 export function createScene(canvas, overlay, opts = {}) {
   const gl = opts.no3d ? null : canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
-  const st = { r0: 10, alpha: 0.6, tilt: 0, wind: new Float32Array(SLOTS * 4), unix: Date.now() / 1000, kp: 2, yaw: -0.16, pitch: 0.2, flow: 0, U: 26, tail: TAIL, want: null, busy: false };
+  const st = { r0: 10, alpha: 0.6, tilt: 0, wind: new Float32Array(SLOTS * 4), unix: Date.now() / 1000, kp: 2, yaw: -0.2, pitch: 0.3, flow: 0, U: 34, tail: TAIL, want: null, busy: false };
   const o2 = overlay.getContext('2d'); let W = 0, H = 0, D = 1, VP = null, eye = [0, 0, 1], dirty = true;
   const ext = () => [st.U, st.tail, HALF];
 
   function resize() { const r = canvas.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; for (const c of [canvas, overlay]) { c.width = Math.max(1, Math.round(W * D)); c.height = Math.max(1, Math.round(H * D)); }
-    const narrow = W < 700; st.U = narrow ? 11 : 26; st.tail = narrow ? 9 : TAIL; dirty = true; }
-  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * 1.02) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.13) / 2 / Math.tan(fov / 2)) + 3;
+    const narrow = W < 700; st.U = narrow ? 11 : 34; st.tail = narrow ? 9 : TAIL; dirty = true; }
+  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * (W < 700 ? 1.1 : 1.02)) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.13) / 2 / Math.tan(fov / 2)) + 3;
     const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, -fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, -0.9, 0], [0, 1, 0])); }
   const project = (x, y, z = 0) => { const v = [0, 1, 3].map((r) => VP[r] * x + VP[4 + r] * y + VP[8 + r] * z + VP[12 + r]); return [(v[0] / v[2] * 0.5 + 0.5) * W, (0.5 - v[1] / v[2] * 0.5) * H]; };
   const sx = (tau) => -(NEAR + (tau / TAU) * st.U);
@@ -117,6 +117,8 @@ export function createScene(canvas, overlay, opts = {}) {
     o2.setTransform(D, 0, 0, D, 0, 0); o2.clearRect(0, 0, W, H); o2.fillStyle = '#4d565a'; o2.strokeStyle = '#4d565a'; o2.lineWidth = 1; const small = W < 700;
     o2.font = `500 ${small ? 11 : 13}px "Instrument Sans", sans-serif`; o2.textBaseline = 'middle'; o2.textAlign = 'center';
     const yb = -HALF + 0.0; for (const m of small ? [0, 30, 60] : [0, 10, 20, 30, 40, 50, 60]) { const a = project(sx(m), yb), b = project(sx(m), yb - 0.45); o2.beginPath(); o2.moveTo(...a); o2.lineTo(...b); o2.stroke(); const t = project(sx(m), yb - 1.25); o2.fillText(m ? `${m} min` : 'now', ...t); }
+    let far = -1; for (let i = 0; i < SLOTS; i++) if (st.wind[i * 4 + 3] > 0.5) far = (i / (SLOTS - 1)) * 75 - 15;
+    if (far < 48) { const c = project(sx((Math.max(far, 0) + 60) / 2), 0); o2.fillText(small ? 'not measured' : 'not measured yet', ...c); }
     const t = shp(); const nose = project(-t.r0, 0), tip = project(-t.r0, HALF - (small ? 2.4 : 1.6)); o2.setLineDash([2, 3]); o2.beginPath(); o2.moveTo(...nose); o2.lineTo(...tip); o2.stroke(); o2.setLineDash([]);
     const txt = `edge ${(t.r0 * 6.371).toFixed(0)},000 km from Earth`, tw = o2.measureText(txt).width + 14, bx = Math.min(tip[0] + 6, W - tw - 4); o2.fillStyle = '#f6f7f4'; o2.fillRect(bx, tip[1] - 11, tw, 22); o2.fillStyle = '#1a2022'; o2.textAlign = 'left'; o2.fillText(txt, bx + 7, tip[1] + 0.5);
   }
@@ -146,8 +148,8 @@ export function createScene(canvas, overlay, opts = {}) {
       const rect = (x0, y0, x1, y1, a, b, z) => { q(x0, y0, a, z); q(x1, y0, b, z); q(x0, y1, a, z); q(x0, y1, a, z); q(x1, y0, b, z); q(x1, y1, b, z); };
       rect(L + 0.35, -HALF - 0.4, R + 0.35, HALF - 0.4, S, S, -0.3); rect(L, -HALF, R, HALF, P, Q, 0); const tri = v.length / 7;
       const geo = st.geo || [];
-      for (const [a, b, c] of geo) { q(a[0], a[1], c, a[2]); q(b[0], b[1], c, b[2]); }
-      gl.bindVertexArray(lv); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); return { tri, geo: geo.length * 2 };
+      for (const [a, c] of [...geo, ...(st.cap || [])]) q(a[0], a[1], c, a[2]);
+      gl.bindVertexArray(lv); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); return { tri, geo: geo.length, cap: (st.cap || []).length };
     }
     return () => {
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(...COL.paper, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -156,7 +158,7 @@ export function createScene(canvas, overlay, opts = {}) {
       use(FP); gl.bindVertexArray(fv); gl.uniform1f(FP.u.flow, st.flow); const f = Math.min(1, Math.max(0.45, W / 1300));
       for (const s of [1, 0]) for (const k of [0, 1]) { gl.uniform1f(FP.u.shadow, s); gl.uniform1f(FP.u.kind, k); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(COUNT[k] * f)); }
       gl.enable(gl.DEPTH_TEST); use(EP); const g = st.geom; gl.uniform4f(EP.u.axis, ...g.axis, 0); gl.uniform4f(EP.u.maxis, ...g.mag, 0); gl.uniform3f(EP.u.eye, ...eye); gl.uniform1f(EP.u.oval, ovalLat(st.kp)); gl.uniform1f(EP.u.rot, st.rot); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lt); gl.uniform1i(EP.u.land, 1); gl.bindVertexArray(ev); gl.drawArrays(gl.TRIANGLES, 0, sp.length / 3);
-      use(LP); gl.bindVertexArray(lv); gl.drawArrays(gl.LINES, n.tri, n.geo);
+      use(LP); gl.bindVertexArray(lv); gl.drawArrays(gl.TRIANGLES, n.tri, n.geo); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, n.tri + n.geo, n.cap); gl.depthMask(true);
       gl.bindVertexArray(null);
     };
   }
@@ -182,17 +184,18 @@ export function createScene(canvas, overlay, opts = {}) {
     const g = st.geom, ref = norm(cross([0, 0, 1], g.axis)), up2 = cross(g.axis, ref), gm = g.toView([Math.cos(g.gst), Math.sin(g.gst), 0]); st.rot = -Math.atan2(dot(gm, up2), dot(gm, ref)); if (!st.ready) { st.r0 = s.r0; st.alpha = s.alpha; st.ready = true; }
     dirty = true;
   }
-  function ring() { const out = []; for (let i = 0; i < 120; i++) { const P = (a) => [-6.61 * Math.cos(a), 0, 6.61 * Math.sin(a)], a = (i / 120) * 2 * Math.PI, m = Math.cos(a), outside = 6.61 > st.r0 * (2 / (1 + m + 1e-6)) ** st.alpha; out.push([P(a), P(a + 0.0524), outside ? [0.8, 0.1, 0.05, 1] : [0.1, 0.125, 0.135, 0.75]]); } // hoops of the boundary, standing out of the sheet towards the viewer
-    const C = [0.1, 0.125, 0.135, 0.34], P = (th, ph) => { const r = st.r0 * (2 / (1 + Math.cos(th))) ** st.alpha; return [-r * Math.cos(th), r * Math.sin(th) * Math.cos(ph), r * Math.sin(th) * Math.sin(ph)]; }, inside = (a) => a[0] < st.tail && Math.abs(a[1]) < HALF;
-    const arc = (f, n) => { let a = f(0); for (let i = 1; i <= n; i++) { const b = f(i / n); if (inside(a) && inside(b)) out.push([a, b, C]); a = b; } };
-    for (const th of [0.35, 0.7, 1.05, 1.4, 1.75, 2.05]) arc((u) => P(th, u * Math.PI), 48); for (const ph of [0.25, 0.5, 0.75]) arc((u) => P(u * 2.3, ph * Math.PI), 60);
-    st.geo = out; }
+  function ring() { const out = []; for (let i = 0; i < 120; i++) { const P = (a) => [-6.61 * Math.cos(a), 0, 6.61 * Math.sin(a)], a = (i / 120) * 2 * Math.PI, m = Math.cos(a), outside = 6.61 > st.r0 * (2 / (1 + m + 1e-6)) ** st.alpha; out.push([P(a), P(a + 0.0524), outside ? [0.8, 0.1, 0.05, 1] : [0.1, 0.125, 0.135, 0.75]]); } // the sunward cap of the boundary, standing out of the sheet: darker where it turns away from the viewer
+    const cap = [], P = (th, ph) => { const r = st.r0 * (2 / (1 + Math.cos(th))) ** st.alpha; return [-r * Math.cos(th), r * Math.sin(th) * Math.cos(ph), r * Math.sin(th) * Math.sin(ph)]; };
+    let top = 0; while (top < 2 && P(top, 0)[1] < HALF - 0.5) top += 0.02; const N = 14, M = 28, V = [];
+    for (let i = 0; i <= N; i++) for (let k = 0; k <= M; k++) { const th = Math.max((i / N) * top, 1e-3), ph = (k / M) * Math.PI, a = P(th, ph), b = P(th + 0.01, ph), c = P(th, ph + 0.01); const n = norm(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]])), v = norm([eye[0] - a[0], eye[1] - a[1], eye[2] - a[2]]); V.push([a, [0.1, 0.125, 0.135, 0.05 + 0.6 * (1 - Math.abs(dot(n, v))) ** 2.4]]); }
+    for (let i = 0; i < N; i++) for (let k = 0; k < M; k++) { const q = i * (M + 1) + k; cap.push(V[q], V[q + 1], V[q + M + 1], V[q + M + 1], V[q + 1], V[q + M + 2]); }
+    st.cap = cap; st.geo = out.flatMap(([a, b, c]) => { const w = 0.985, A = a.map((x) => x * w), B = b.map((x) => x * w); return [[a, c], [b, c], [A, c], [A, c], [b, c], [B, c]]; }); }
   let prev = 0, running = true; const still = matchMedia('(prefers-reduced-motion: reduce)');
   function frame(now) {
     requestAnimationFrame(frame); if (!running || !st.ready || !W) return; const dt = Math.min((now - prev) / 1000, 0.05); prev = now;
     if (st.want) { const k = still.matches ? 1 : 1 - Math.exp(-dt * 6); const a = st.want.r0 - st.r0, b = st.want.alpha - st.alpha; if (Math.abs(a) + Math.abs(b) > 1e-3) { st.r0 += a * k; st.alpha += b * k; dirty = true; } }
     if (gl && !still.matches) { st.flow += dt * (st.speed || 1.1); dirty = true; }
-    if (!dirty) return; dirty = false; ring(); camera(); api(); labels();
+    if (!dirty) return; dirty = false; camera(); ring(); api(); labels();
   }
   new ResizeObserver(resize).observe(canvas); resize();
   new IntersectionObserver((e) => { running = e[0].isIntersecting; dirty = true; }).observe(canvas); document.addEventListener('visibilitychange', () => { running = !document.hidden; });

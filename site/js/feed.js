@@ -27,7 +27,7 @@ export async function live() {
 
 /** Bundled files: compact integers, see ml/bundle.py. */
 export async function bundled(file, mode) {
-  const d = await json('data/' + file), un = (a, s) => a.map((x) => (x === null ? NaN : x / s)), m = { t0: d.t0, v: un(d.v, 1), n: un(d.n, 10), bx: un(d.bx, 10), by: un(d.by, 10), bz: un(d.bz, 10), bt: un(d.bt, 10) };
+  const d = await json('data/' + file), un = (a, s) => a.map((x) => (x === null ? NaN : x / s)), m = { t0: d.t0, v: un(d.v, 10), n: un(d.n, 10), bx: un(d.bx, 10), by: un(d.by, 10), bz: un(d.bz, 10), bt: un(d.bt, 10) };
   const map = (o) => new Map(o.v.map((x, i) => [o.t0 + i * o.dt, x]).filter((r) => r[1] !== null));
   return session({ mode, m, kp: map(d.kp), dst: map(d.dst), hp: d.hp ? map(d.hp) : null, now: d.now, from: d.from, to: d.to, title: d.title });
 }

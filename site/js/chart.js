@@ -7,7 +7,7 @@ const hhmm = (t) => new Date(t * 1000).toISOString().slice(11, 16), day = (t) =>
 export function drawTimeline(cv, o) {
   const D = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight, c = cv.getContext('2d'); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
   const small = W < 700, L = small ? 0 : 172, R = W, X = (t) => L + ((t - o.from) / (o.end - o.from)) * (R - L); c.font = `400 ${small ? 13 : 15}px "Instrument Sans",sans-serif`; c.textBaseline = 'alphabetic';
-  const lane = small ? [[18, 70], [96, 150], [176, 206]] : [[4, 74], [92, 156], [172, 208]];
+  const lane = small ? [[18, 66], [90, 142], [168, 196]] : [[4, 68], [84, 144], [158, 192]];
   const label = (i, a, b) => { c.textAlign = 'left'; c.fillStyle = INK; if (small) { c.fillText(a, 0, lane[i][0] - 5); return; } c.fillText(a, 0, lane[i][0] + 14); c.fillStyle = MID; c.fillText(b, 0, lane[i][0] + 33); };
   // hours and days
   c.strokeStyle = RULE; c.lineWidth = 1; const span = o.end - o.from, st = [3600, 7200, 10800, 21600, 43200, 86400].find((s) => ((R - L) * s) / span > (small ? 62 : 84)) || 86400;
@@ -28,7 +28,7 @@ export function drawTimeline(cv, o) {
   for (const q of o.bars) { const done = q.t + q.dt <= o.t; if (!done && o.hidden) continue; c.globalAlpha = done ? 1 : 0.25; c.fillStyle = q.v >= LEVEL[o.li] ? RED : INK; c.fillRect(X(q.t) + 0.5, YK(q.v), Math.max(((R - L) * q.dt) / span - 1, 1), d1 - YK(q.v)); }
   c.globalAlpha = 1; label(2, o.barName, small ? '' : 'red reached ' + o.level);
   // cursor
-  const x = X(o.t), xe = X(Math.min(o.seenTo, o.end)); c.fillStyle = 'rgba(200,30,20,.09)'; c.fillRect(x, b0 - 4, xe - x, b1 - b0 + 8); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, lane[2][1] + 2); c.stroke(); c.fillStyle = INK; c.beginPath(); c.moveTo(x - 7, 0); c.lineTo(x + 7, 0); c.lineTo(x, 10); c.fill();
+  const x = X(o.t), xe = X(Math.min(o.seenTo, o.end)); c.fillStyle = 'rgba(200,30,20,.09)'; c.fillRect(x, b0 - 4, xe - x, b1 - b0 + 8); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x, a0 - 3); c.lineTo(x, lane[2][1] + 2); c.stroke(); c.fillStyle = INK; c.beginPath(); c.moveTo(x - 7, a0 - 4); c.lineTo(x + 7, a0 - 4); c.lineTo(x, a0 + 6); c.fill();
 }
 
 const el = (n, a = {}, t) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
