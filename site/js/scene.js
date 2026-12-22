@@ -44,7 +44,7 @@ void main(){
     red = smoothstep(.5, 9., -w.z); a = (w.w < .5 || gap < .25) ? 0. : 1.;
     a *= smoothstep(0., 1.2, ${NEAR}.0 + U - x) * smoothstep(0., 1.2, x + ext.y) * step(abs(y), ext.z - .35); pos = vec3(-x, y, .04 + .1 * s.w);
   } else {                            // Earth's field on the same sheet
-    vec2 p = vec2(mix(-ext.y, 13., s.x), (s.y * 2. - 1.) * ext.z); float r = length(p); float gap = rmp(p.x / r) - r;
+    vec2 p = vec2(mix(-ext.y, 16., s.x), (s.y * 2. - 1.) * ext.z); float r = length(p); float gap = rmp(p.x / r) - r;
     B = inner(p); vec2 n = mpNormal(p); float k = exp(-max(gap, 0.) / 1.3); B.xz -= n * dot(B.xz, n) * k;
     len = mix(.42, .95, clamp((log(length(B)) - 2.5) / 4.5, 0., 1.)); a = (gap < .12 || r < 1.12) ? 0. : 1.;
     a *= smoothstep(0., 1.2, p.x + ext.y) * step(abs(p.y), ext.z - .35); pos = vec3(-p.x, p.y, .04 + .1 * s.w);
@@ -101,14 +101,14 @@ export const ovalLat = (k) => { const T = [66.5, 64.5, 62.4, 60.4, 58.3, 56.3, 5
 
 export function createScene(canvas, overlay, opts = {}) {
   const gl = opts.no3d ? null : canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
-  const st = { r0: 10, alpha: 0.6, tilt: 0, wind: new Float32Array(SLOTS * 4), unix: Date.now() / 1000, kp: 2, yaw: -0.2, pitch: 0.3, flow: 0, U: 34, tail: TAIL, want: null, busy: false };
+  const st = { r0: 10, alpha: 0.6, tilt: 0, wind: new Float32Array(SLOTS * 4), unix: Date.now() / 1000, kp: 2, yaw: -0.13, pitch: 0.3, flow: 0, U: 34, tail: TAIL, want: null, busy: false };
   const o2 = overlay.getContext('2d'); let W = 0, H = 0, D = 1, VP = null, eye = [0, 0, 1], dirty = true;
   const ext = () => [st.U, st.tail, HALF];
 
   function resize() { const r = canvas.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; for (const c of [canvas, overlay]) { c.width = Math.max(1, Math.round(W * D)); c.height = Math.max(1, Math.round(H * D)); }
     const narrow = W < 700; st.U = narrow ? 11 : 34; st.tail = narrow ? 9 : TAIL; dirty = true; }
-  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * 1.1) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.2) / 2 / Math.tan(fov / 2)) + 3;
-    const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, 0.5, 0], [0, 1, 0])); }
+  function camera() { const w = NEAR + st.U + st.tail, cx = (st.tail - NEAR - st.U) / 2, asp = W / H, fov = 0.42; const fit = Math.max((w * 1.1) / 2 / (Math.tan(fov / 2) * asp), (HALF * 2 * 1.17) / 2 / Math.tan(fov / 2)) + 3;
+    const cp = Math.cos(st.pitch); eye = [cx + fit * Math.sin(st.yaw) * cp, fit * Math.sin(st.pitch) * 0.9, fit * Math.cos(st.yaw) * cp]; VP = mul(persp(fov, asp, 1, fit * 3), look(eye, [cx, -0.35, 0], [0, 1, 0])); }
   const project = (x, y, z = 0) => { const v = [0, 1, 3].map((r) => VP[r] * x + VP[4 + r] * y + VP[8 + r] * z + VP[12 + r]); return [(v[0] / v[2] * 0.5 + 0.5) * W, (0.5 - v[1] / v[2] * 0.5) * H]; };
   const sx = (tau) => -(NEAR + (tau / TAU) * st.U);
 

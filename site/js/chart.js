@@ -35,14 +35,14 @@ const el = (n, a = {}, t) => { const e = document.createElementNS('http://www.w3
 
 /** Skill bars: rows of competitors per level. */
 export function drawSkill(host, ev, h = 1) {
-  const S = ev.skill.ace, rows = [['model', 'Southward'], ['noindex', 'Southward, wind only'], ['newell', 'Published wind formula'], ['persistence', 'Current activity continues']], W = 760, gh = 104, H = gh * 4 + 26, L = 190, svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Brier skill by storm level and method' });
-  const X = (v) => L + Math.max(v, 0) * ((W - L - 60) / 0.7);
+  const S = ev.skill.ace, rows = [['model', 'Southward'], ['noindex', 'Southward, wind only'], ['newell', 'Published wind formula'], ['persistence', 'Current activity continues']], small = host.clientWidth < 560, W = small ? 400 : 760, gh = small ? 134 : 104, H = gh * 4 + 26, L = small ? 0 : 190, dy = small ? 28 : 0, svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Brier skill by storm level and method' });
+  const X = (v) => L + Math.max(v, 0) * ((W - L - (small ? 40 : 60)) / (small ? 0.66 : 0.7));
   for (const v of [0, 0.2, 0.4, 0.6]) { svg.append(el('line', { x1: X(v), x2: X(v), y1: 0, y2: gh * 4, stroke: RULE })); svg.append(el('text', { x: X(v), y: H - 4, 'text-anchor': 'middle' }, v.toFixed(1))); }
-  for (let g = 0; g < 4; g++) { const y = g * gh; svg.append(el('text', { x: 0, y: y + 16, class: 'k', style: 'font-weight:600' }, `G${g + 1} or more`)); svg.append(el('text', { x: 0, y: y + 36 }, `${S.model[h * 4 + g].n} half hours`));
-    rows.forEach(([k, name], i) => { const r = S[k][h * 4 + g], yy = y + 4 + i * 21; svg.append(el('rect', { x: X(0), y: yy, width: Math.max(X(r.bss) - X(0), 1), height: 14, fill: i === 0 ? RED : i === 1 ? '#8d2a22' : i === 2 ? '#7c878a' : '#a9b2b2' }));
+  for (let g = 0; g < 4; g++) { const y = g * gh; svg.append(el('text', { x: 0, y: y + 16, class: 'k', style: 'font-weight:600' }, `G${g + 1} or more`)); svg.append(el('text', small ? { x: W, y: y + 16, 'text-anchor': 'end' } : { x: 0, y: y + 36 }, `${S.model[h * 4 + g].n} half hours`));
+    rows.forEach(([k, name], i) => { const r = S[k][h * 4 + g], yy = y + 4 + dy + i * 21; svg.append(el('rect', { x: X(0), y: yy, width: Math.max(X(r.bss) - X(0), 1), height: 14, fill: i === 0 ? RED : i === 1 ? '#8d2a22' : i === 2 ? '#7c878a' : '#a9b2b2' }));
       if (r.ci && i === 0) svg.append(el('path', { d: `M${X(r.ci[0])} ${yy + 7}H${X(r.ci[1])}M${X(r.ci[0])} ${yy + 3}v8M${X(r.ci[1])} ${yy + 3}v8`, stroke: INK, 'stroke-width': 1.3, fill: 'none' }));
-      const xx = Math.max(X(r.bss), r.ci && i === 0 ? X(r.ci[1]) : 0) + 7; svg.append(el('text', { x: xx, y: yy + 12, class: i ? '' : 'k', style: 'font-size:14px' }, `${r.bss.toFixed(2)}${g === 0 ? '  ' + name : ''}`)); }); }
-  host.replaceChildren(svg);
+      const xx = Math.max(X(r.bss), r.ci && i === 0 ? X(r.ci[1]) : 0) + 7; svg.append(el('text', { x: xx, y: yy + 12, class: small && g === 0 ? '' : i ? '' : 'k', style: 'font-size:14px' }, `${r.bss.toFixed(2)}${g === 0 && !small ? '  ' + name : ''}`)); }); }
+  host.replaceChildren(svg); if (small) { const k = document.createElement('p'); k.className = 'key'; k.innerHTML = rows.map(([, n], i) => `<span><i style="background:${[RED, '#8d2a22', '#7c878a', '#a9b2b2'][i]}"></i>${n}</span>`).join(''); host.prepend(k); }
 }
 
 export function drawReliability(host, ev, h = 1) {

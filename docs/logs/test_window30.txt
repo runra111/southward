@@ -1,0 +1,35 @@
+ace 67370
+  model         0.550  0.540  0.530  0.466  0.537  0.507  0.475  0.398  0.492  0.448  0.400  0.323
+  noindex       0.535  0.514  0.490  0.424  0.526  0.488  0.446  0.363  0.484  0.436  0.378  0.293
+  persistence   0.305  0.275  0.257  0.153  0.307  0.272  0.240  0.188  0.291  0.258  0.209  0.222
+  newell        0.410  0.387  0.404  0.434  0.400  0.361  0.359  0.393  0.356  0.315  0.301  0.316
+{"days": 1159, "issued": "22 UT", "window": "00-03 UT", "G1": {"cases": 77, "noaaWarnings": 139, "noaaHits": 40, "ourWarnings": 139, "ourHits": 62, "noaaAuc": 0.836, "ourAuc": 0.944}, "G2": {"cases": 25, "noaaWarnings": 36, "noaaHits": 9, "ourWarnings": 36, "ourHits": 14, "noaaAuc": 0.872, "ourAuc": 0.923}}
+G1 3h {'storms': 262, 'hit': 250, 'lead': 180.0, 'false': 814, 'near': 290, 'alarms': 1110, 'falseYear': 211.8}
+G1 3h {'storms': 262, 'hit': 238, 'lead': 150.0, 'false': 667, 'near': 333, 'alarms': 999, 'falseYear': 173.6}
+G1 3h {'storms': 262, 'hit': 218, 'lead': 120.0, 'false': 520, 'near': 317, 'alarms': 883, 'falseYear': 135.3}
+G1 3h {'storms': 262, 'hit': 210, 'lead': 90.0, 'false': 410, 'near': 284, 'alarms': 789, 'falseYear': 106.7}
+G1 3h {'storms': 262, 'hit': 199, 'lead': 90.0, 'false': 332, 'near': 246, 'alarms': 715, 'falseYear': 86.4}
+G1 3h {'storms': 262, 'hit': 192, 'lead': 90.0, 'false': 271, 'near': 213, 'alarms': 656, 'falseYear': 70.5}
+G1 3h {'storms': 262, 'hit': 176, 'lead': 60.0, 'false': 238, 'near': 196, 'alarms': 626, 'falseYear': 61.9}
+G1 3h {'storms': 262, 'hit': 143, 'lead': 60.0, 'false': 175, 'near': 151, 'alarms': 560, 'falseYear': 45.5}
+G1 3h {'storms': 262, 'hit': 119, 'lead': 30.0, 'false': 128, 'near': 114, 'alarms': 497, 'falseYear': 33.3}
+G1 3h {'storms': 262, 'hit': 90, 'lead': 30.0, 'false': 83, 'near': 78, 'alarms': 435, 'falseYear': 21.6}
+G1 3h {'storms': 262, 'hit': 69, 'lead': 30.0, 'false': 39, 'near': 38, 'alarms': 347, 'falseYear': 10.1}
+G1 3h {'storms': 262, 'hit': 45, 'lead': 30.0, 'false': 18, 'near': 17, 'alarms': 284, 'falseYear': 4.7}
+G3 3h {'storms': 62, 'hit': 52, 'lead': 150.0, 'false': 270, 'near': 112, 'alarms': 336, 'falseYear': 70.3}
+G3 3h {'storms': 62, 'hit': 48, 'lead': 105.0, 'false': 176, 'near': 93, 'alarms': 242, 'falseYear': 45.8}
+G3 3h {'storms': 62, 'hit': 48, 'lead': 90.0, 'false': 108, 'near': 68, 'alarms': 173, 'falseYear': 28.1}
+G3 3h {'storms': 62, 'hit': 46, 'lead': 60.0, 'false': 84, 'near': 60, 'alarms': 151, 'falseYear': 21.9}
+G3 3h {'storms': 62, 'hit': 43, 'lead': 60.0, 'false': 68, 'near': 54, 'alarms': 133, 'falseYear': 17.7}
+G3 3h {'storms': 62, 'hit': 42, 'lead': 60.0, 'false': 58, 'near': 47, 'alarms': 123, 'falseYear': 15.1}
+G3 3h {'storms': 62, 'hit': 39, 'lead': 60.0, 'false': 49, 'near': 40, 'alarms': 114, 'falseYear': 12.8}
+G3 3h {'storms': 62, 'hit': 29, 'lead': 60.0, 'false': 29, 'near': 24, 'alarms': 90, 'falseYear': 7.5}
+G3 3h {'storms': 62, 'hit': 20, 'lead': 60.0, 'false': 17, 'near': 15, 'alarms': 73, 'falseYear': 4.4}
+G3 3h {'storms': 62, 'hit': 13, 'lead': 30.0, 'false': 11, 'near': 10, 'alarms': 60, 'falseYear': 2.9}
+G3 3h {'storms': 62, 'hit': 7, 'lead': 30.0, 'false': 6, 'near': 5, 'alarms': 47, 'falseYear': 1.6}
+G3 3h {'storms': 62, 'hit': 3, 'lead': 30.0, 'false': 2, 'near': 2, 'alarms': 27, 'falseYear': 0.5}
+omni 64962
+  model         0.555  0.536  0.544  0.534  0.543  0.517  0.495  0.488  0.500  0.457  0.415  0.404
+  noindex       0.542  0.523  0.529  0.526  0.535  0.504  0.482  0.467  0.496  0.451  0.405  0.382
+  persistence   0.306  0.269  0.253  0.151  0.310  0.269  0.236  0.186  0.294  0.258  0.208  0.219
+  newell        0.441  0.412  0.448  0.399  0.439  0.401  0.394  0.434  0.403  0.363  0.330  0.387
