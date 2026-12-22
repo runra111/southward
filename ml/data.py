@@ -60,7 +60,7 @@ def ace():
 
 
 DIST_KM = 1.41e6                # L1 to the bow shock nose
-WIN = int(__import__('os').environ.get('WIN', 30))       # minutes in the trailing median of speed
+WIN = 10       # minutes in the trailing median of speed
 
 
 def propagate(m, t0):

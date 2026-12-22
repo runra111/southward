@@ -22,7 +22,7 @@ export function propagate(m, g0, cells) {
   const len = m.bz.length, v = m.v.map((x) => (x < 200 || x > 3000 ? N : x));
   const speed = new Float64Array(len); let last = N, age = 0;
   for (let i = 0; i < len; i++) {
-    const med = median(v.slice(Math.max(0, i - 29), i + 1));
+    const med = median(v.slice(Math.max(0, i - 9), i + 1));
     if (ok(med)) { last = med; age = 0; } else age++;
     speed[i] = ok(last) && age <= 180 ? last : 400;
   }

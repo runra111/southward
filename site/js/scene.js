@@ -118,7 +118,7 @@ export function createScene(canvas, overlay, opts = {}) {
     o2.font = `500 ${small ? 11 : 13}px "Instrument Sans", sans-serif`; o2.textBaseline = 'middle'; o2.textAlign = 'center';
     const yb = -HALF + 0.0; for (const m of small ? [0, 30, 60] : [0, 10, 20, 30, 40, 50, 60]) { const a = project(sx(m), yb), b = project(sx(m), yb - 0.45); o2.beginPath(); o2.moveTo(...a); o2.lineTo(...b); o2.stroke(); const t = project(sx(m), yb - 1.25); o2.fillText(m ? `${m} min` : 'now', ...t); }
     let far = -1; for (let i = 0; i < SLOTS; i++) if (st.wind[i * 4 + 3] > 0.5) far = (i / (SLOTS - 1)) * 75 - 15;
-    if (far < 48) { const c = project(sx((Math.max(far, 0) + 60) / 2), 0); o2.fillText(small ? 'not measured' : 'not measured yet', ...c); }
+    if (far < 48) { const c = project(sx((Math.max(far, 0) + 60) / 2), 0); const room = Math.abs(project(sx(60), 0)[0] - project(sx(Math.max(far, 0)), 0)[0]) - 8; for (const [q, dy] of room > 110 ? [['not measured yet', 0]] : room > 56 ? [['not', -13], ['measured', 0], ['yet', 13]] : []) o2.fillText(q, c[0], c[1] + dy); }
     const t = shp(); const nose = project(-t.r0, 0), tip = project(-t.r0, HALF - (small ? 2.4 : 1.6)); o2.setLineDash([2, 3]); o2.beginPath(); o2.moveTo(...nose); o2.lineTo(...tip); o2.stroke(); o2.setLineDash([]);
     const txt = `edge ${(t.r0 * 6.371).toFixed(0)},000 km from Earth`, tw = o2.measureText(txt).width + 14, bx = Math.min(tip[0] + 6, W - tw - 4); o2.fillStyle = '#f6f7f4'; o2.fillRect(bx, tip[1] - 11, tw, 22); o2.fillStyle = '#1a2022'; o2.textAlign = 'left'; o2.fillText(txt, bx + 7, tip[1] + 0.5);
   }
