@@ -47,7 +47,8 @@ Both competitors were calibrated in the same way on the same years. At G4 there 
 
 As warnings for G3 or more within 3 hours, acting from 20%:
 * 45 of 62 storms were warned of by the time they began, with a median of 1 hour. Seven of the 45 warnings came only as the level was being reached.
-* 17 storms began without a warning, among them 8 of the 21 that became severe, **May 2024 included**. Five got a late warning, before the peak. Most were sudden shocks.
+* 17 storms began without a warning, among them 8 of the 21 that became severe, **May 2024 included**. Five got a late warning, before the peak. A sudden shock can lift activity in the same half hour it arrives.
+* **The strongest storms were the hardest.** Of the seven that reached Hp30 9, six began without a warning and the seventh was caught only as it began.
 * 19 false alarms a year. 54 of all 73 still saw G2.
 
 Next to NOAA's archived daily forecast, on 1,159 evenings, for the same three hours (00 to 03 UT) and with the same number of warnings: G1 or more, 61 of 77 cases caught against 40; G2 or more, 14 of 25 against 9. This is a narrow comparison. NOAA's product covers three days, was not built for this window, and its forecasters see eruptions days ahead, which this model cannot.
@@ -70,7 +71,7 @@ The test years were scored more than once. After the first scoring two things ch
 ```
 python tests/serve.py 8101 site      # then open http://127.0.0.1:8101/
 ```
-Any static server works; all paths are relative. `?show=2024-05`, `2024-10`, `2023-04` or `sample` opens a replay, `?flat` turns WebGL off.
+Any static server works; all paths are relative. `?show=2024-05`, `2024-06`, `2024-10`, `2023-04` or `sample` opens a replay, `?flat` turns WebGL off.
 
 ## Test it
 ```

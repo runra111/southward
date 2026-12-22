@@ -18,7 +18,7 @@ Southward reads NOAA's solar wind feed and answers two questions.
 
 **Should I act?** You say how much worse a missed storm is than a needless stop. The app works out the probability at which acting pays, gives a yes or no, and shows how that exact setting did on 62 strong storms from years the model was not trained on, including its misses and false alarms.
 
-You can replay the storms of April 2023, May 2024 and October 2024 with a time slider, using the data as it was broadcast then. If NOAA cannot be reached, the page opens a stored sample and says so.
+Four storms can be replayed with a time slider: June 2024, warned of an hour ahead, and April 2023, May 2024 and October 2024, which began without a warning. The replays use the data as it was broadcast then. If NOAA cannot be reached, the page opens a stored sample and says so.
 
 ## How we built it
 * **Data.** NASA OMNI solar wind from 1998, NOAA's archived ACE real-time broadcast from 2010, and GFZ's half-hourly Hp30 index as the target.
@@ -32,16 +32,16 @@ Tested on 2023 to 2026 with data as broadcast, the Brier skill score for G1 or m
 ## Challenges we ran into
 * **Clean data misleads.** The density ACE broadcast runs about 3 particles per cubic centimetre below the corrected science record. A model trained only on the clean record scored lower on real broadcasts, so both are used.
 * **Shocks.** A 30-minute average of wind speed made a fast shock seem to arrive late. A 10-minute one did better in cross-validation.
-* **A rounding bug.** The browser disagreed with Python in the third digit. The cause was 32-bit running sums on the Python side.
-* **Honest scoring.** The two fixes above came after the test years had first been scored. We say so in the repository and keep every log. Scores moved by at most 0.01.
+* **A rounding bug.** The browser and Python disagreed by about 2% on one averaged input. The cause was 32-bit running sums on the Python side.
+* **Honest scoring.** The two fixes above came after the test years had first been scored. The repository says so and keeps every log. Scores moved by at most 0.01.
 
 ## Accomplishments that we're proud of
 * 45 of 62 strong storms were warned of by the time they began, with a median of one hour, at 19 false alarms a year. 54 of all 73 false alarms still saw a moderate storm.
-* The misses are on the page too: 17 storms, 8 of them severe, May 2024 among them.
+* The misses are on the page too: 17 storms began without a warning. Five of those got one late, before the peak. Of the 21 storms that became severe, 8 began without one, May 2024 included. Of the seven strongest, six began without a warning and the seventh was caught only as it began.
 * The forecast, the 3D scene and the evidence work without a server, an API key or a JavaScript library.
 
 ## What we learned
-A forecast is useful only with a decision attached. The same 20% chance means "stop" for someone who loses a field and "carry on" for someone who loses ten minutes. We also learned how much of a good test score can come from data that nobody had at the time.
+A forecast is useful only with a decision attached. The same 20% chance means "stop" for someone who loses a field and "carry on" for someone who loses ten minutes. Test data matter as much: this model scores higher on the cleaned science record than on the data that were really broadcast.
 
 ## What's next for Southward
 * Use solar images to look beyond the hour that the spacecraft gives.

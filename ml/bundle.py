@@ -6,7 +6,7 @@ import json, sys, urllib.request
 from data import *
 
 SITE = Path(__file__).resolve().parent.parent / "site" / "data"
-REPLAYS = [("2024-05", "May 2024", (2024, 5, 10), 12, 54), ("2024-10", "October 2024", (2024, 10, 10), 6, 42), ("2023-04", "April 2023", (2023, 4, 23), 6, 36)]
+REPLAYS = [("2024-05", "May 2024", (2024, 5, 10), 12, 54), ("2024-06", "June 2024", (2024, 6, 28), 3, 33), ("2024-10", "October 2024", (2024, 10, 10), 6, 42), ("2023-04", "April 2023", (2023, 4, 23), 6, 36)]
 
 
 def ints(a, s, lo=-9e9, hi=9e9):
@@ -19,12 +19,12 @@ def series(arr, w, a, b):
 
 
 def storms_():
-    ace(); m = dict(np.load(RAW / "ace.npz")); kp, hp, dst = indices(); out = []
+    ace(); m = dict(np.load(RAW / "ace.npz")); kp, hp, dst = indices(); out = []; ev = json.load(open(SITE / "eval.json"))["storms"]
     for id_, title, d, h0, n in REPLAYS:
         fr = u(*d) + h0 * 3600; to = fr + n * 3600; a, b = fr - 26 * 3600, to + 3600; i, j = (a - ACE0) // 60, (b - ACE0) // 60
         o = dict(title=title, t0=a, **{"from": fr, "to": to}, now=to, v=ints(m["v"][i:j], 10, 150, 3000), n=ints(m["n"][i:j], 10, -1), **{k: ints(m[k][i:j], 10) for k in ("bx", "by", "bz", "bt")},
                  kp=series(kp, 10800, a - 86400 * 2, b), dst=series(dst, 3600, a - 86400 * 2, b), hp=series(hp, 1800, fr, to + 6 * 3600))
-        (SITE / f"storm-{id_}.json").write_text(json.dumps(o, separators=(",", ":"))); out.append(dict(id=id_, title=title, peak=max(x for x in o["hp"]["v"] if x)))
+        (SITE / f"storm-{id_}.json").write_text(json.dumps(o, separators=(",", ":"))); main = max((s for s in ev if fr <= s["t"] <= to), key=lambda s: s["peak"]); out.append(dict(id=id_, title=title, lead=main["lead"], peak=max(x for x in o["hp"]["v"] if x)))
         print(id_, (SITE / f"storm-{id_}.json").stat().st_size, "Bz min", np.nanmin(m["bz"][i:j]), out[-1]["peak"], "gaps v", round(float(np.isnan(m["v"][i:j]).mean()), 2))
     (SITE / "storms.json").write_text(json.dumps(out))
 
