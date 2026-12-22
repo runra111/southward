@@ -1,5 +1,7 @@
 # Southward
 
+**Live page:** https://runra111.github.io/southward/
+
 **A solar-storm forecast for the next 1, 3 and 6 hours, and a plain answer to "should I act on it?"**
 
 When a solar storm hits, satellite positioning drifts, HF radio fades and power grids carry stray currents. In May 2024 it disrupted GPS-guided planting across the American Midwest in the middle of corn season. A spacecraft 1.5 million km sunward measures the wind that causes this, half an hour to an hour before it arrives. That warning is short and it is published as raw numbers.

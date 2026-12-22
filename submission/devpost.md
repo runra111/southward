@@ -52,8 +52,8 @@ A forecast is useful only with a decision attached. The same 20% chance means "s
 Python, NumPy, scikit-learn, JavaScript, WebGL2, HTML, CSS, NOAA SWPC, NASA OMNI, GFZ Hp30, Playwright, GitHub Pages
 
 ## Links
-* Live app: (added by the entrant after deployment)
-* Code: (added by the entrant after publishing)
+* Live app: https://runra111.github.io/southward/
+* Code: https://github.com/runra111/southward
 * Video: `submission/video.mp4`
 
 ## Disclosures
