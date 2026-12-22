@@ -1,0 +1,42 @@
+# Evaluation protocol
+
+Written and committed on 22 December 2026, before the first model was trained. Later changes are listed at the end.
+
+## Question
+At an issue time `t` (every 30 minutes), what is the probability that geomagnetic activity reaches storm level G1, G2, G3 or G4 within the next 1, 3 or 6 hours?
+
+## Target
+`max Hp30` over `(t, t+H]`, H = 1, 3, 6 h. Hp30 is GFZ's half-hourly, Kp-like index. Levels follow NOAA's convention for Kp: G1 from 4.667 (5-), G2 from 5.667, G3 from 6.667, G4 from 7.667. G5 is not modelled: there are too few cases. Hp30 is faster and noisier than the official 3-hour Kp, so more half hours cross a level than official storm periods.
+
+## Split
+| Part | Dates | Use |
+|---|---|---|
+| Development | 1998-01-01 to 2022-12-31 | Training, choice of settings, probability calibration, all by blocked cross-validation |
+| Test | 2023-01-03 to the last OMNI hour with data in December 2026 | Looked at once settings are fixed. Contains May 2024 and October 2024 |
+
+* Cross-validation blocks are whole 27-day solar rotations, dealt to 5 folds. If a storm (Hp30 at 4.667 or more, gaps under 24 h merged) touches a block edge, the entire storm goes to the block where it starts. Rows within 24 h of another fold's block are dropped from training.
+* Two empty days separate development from test.
+* The model shipped in the app is the one that was tested. It is not refitted on test storms, so replays of 2023 to 2026 storms are out of sample.
+
+## What the model may know at time t
+* Solar wind whose observation time at the spacecraft is at most `t - 5 min`. OMNI is stamped by arrival at the bow shock; observation time = arrival - time shift. Wind already measured and still in transit is allowed: it is the physical lead time.
+* The last 3-hour Kp whose interval ended at least 30 minutes before `t`; the last hourly Dst whose hour ended at least 30 minutes before `t`.
+* Never: Hp30 of any time (the browser cannot read it live), AE, SYM-H, or a later Kp or Dst.
+
+## Test streams
+1. OMNI, the cleaned science record.
+2. ACE real-time data exactly as NOAA broadcast it (SOHO archive of the daily lists), with its noise, gaps and simple ballistic propagation. **This is the headline result**, because it is closest to live use. Kp and Dst inputs are the archived series, a remaining optimism; the test is repeated with both removed.
+
+## Competitors
+* Climatology: development-period frequency.
+* Persistence: last known Kp, mapped to probability by isotonic regression on development data.
+* Published formula: Newell et al. (2008) Kp from solar-wind coupling and viscous terms, driven by the same known wind, mapped the same way.
+* NOAA SWPC 3-day geomagnetic forecast (NCEI archive), same issue time, same target windows, verified against official Kp.
+
+## Measures
+Brier score and Brier skill against climatology, reliability, ROC AUC; storm-event hit rate, false alarms per year, false-alarm ratio and median warning time at several probability thresholds. 95% intervals from resampling 27-day blocks.
+
+If the model does not beat a competitor, the app and README say so.
+
+## Changes after this commit
+None yet.
