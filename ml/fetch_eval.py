@@ -1,6 +1,6 @@
-"""Data used only for testing: the ACE real-time stream as it was broadcast, and NOAA's daily geomagnetic forecasts.
+"""The ACE real-time stream as it was broadcast, and NOAA's daily geomagnetic forecasts (test only).
 
-  python ml/fetch_eval.py ace    2023-01-01 .. 2026-12-20, two files per day (SOHO/NASA mirror of SWPC lists)
+  python ml/fetch_eval.py ace    2005-01-01 .. 2026-12-20, two files per day (SOHO/NASA mirror of SWPC lists)
   python ml/fetch_eval.py noaa   3-day geomagnetic forecast archive (NCEI)
 """
 import gzip, re, sys, urllib.error, urllib.request
@@ -38,11 +38,11 @@ def ace(d):
 if __name__ == "__main__":
     if sys.argv[1] == "ace":
         (RAW / "ace").mkdir(exist_ok=True)
-        days = [date(2023, 1, 1) + timedelta(i) for i in range((date(2026, 12, 21) - date(2023, 1, 1)).days)]
-        # storms first, so a partial download is still useful
+        days = [date(2026, 12, 20) - timedelta(i) for i in range((date(2026, 12, 21) - date(2005, 1, 1)).days)]
+        # newest first, so a partial download is still useful
         with ThreadPoolExecutor(4) as ex:
             for i, _ in enumerate(ex.map(ace, days)):
-                if i % 100 == 0:
+                if i % 500 == 0:
                     print(i, flush=True)
         print("ace complete")
     else:
