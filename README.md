@@ -1,6 +1,6 @@
 # Southward
 
-**Live page:** https://runra111.github.io/southward/ · **Video:** https://youtu.be/MQ2IsLvj78c
+**Live page:** https://runra111.github.io/southward/ · **Video:** https://youtu.be/AOquSEkOzvM
 
 **A solar-storm forecast for the next 1, 3 and 6 hours, and a plain answer to "should I act on it?"**
 

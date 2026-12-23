@@ -54,10 +54,11 @@ Python, NumPy, scikit-learn, JavaScript, WebGL2, HTML, CSS, NOAA SWPC, NASA OMNI
 ## Links
 * Live app: https://runra111.github.io/southward/
 * Code: https://github.com/runra111/southward
-* Video: https://youtu.be/MQ2IsLvj78c
+* Video: https://youtu.be/AOquSEkOzvM
 
 ## Disclosures
 * The project was started and built during the event, from 22 December 2026.
 * Code, training pipeline, page, texts and video were produced with Claude Code (Anthropic) under the entrant's direction. No language model runs inside the app.
+* Narration: the voice in the video was generated with ElevenLabs (elevenlabs.io).
 * Open data, formulas and the font are listed with licences in `docs/SOURCES.md`.
 * Southward is not an official warning service.
